@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Skrypty automatycznego wdrożenia na Azure trzymamy tylko lokalnie (wdrażamy ręcznie).
+bot/deploy/*.ps1
+bot/deploy/*.bicep
+
 # Kopia kodu w ZIP (dawny sposób przekazywania projektu) i paczki wdrożeniowe
 *.zip
 

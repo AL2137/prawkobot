@@ -22,6 +22,7 @@ def _function_source(name: str) -> str:
     return match.group(0)
 
 
+@pytest.mark.skipif(not DEPLOY_SCRIPT.exists(), reason="brak deploy.ps1 (skryptu nie ma w repozytorium)")
 @pytest.mark.skipif(POWERSHELL is None, reason="brak PowerShell")
 def test_invoke_az_error_does_not_reveal_argument_values():
     script = "\n".join(

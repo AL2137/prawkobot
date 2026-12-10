@@ -134,16 +134,20 @@ python -m aiohttp.web -H 0.0.0.0 -P 8000 app:init_func
   Szybka odpowiedź wysyła zwykły tekst („TAK”, „Dalej”, „Znaki drogowe”), który bot rozumie tak samo jak kliknięcie przycisku. Nowy kanał wymaga tylko wpisu w `PROFILES` w `cards/channels.py`; teksty poleceń są w `TEXT_COMMANDS` w `resources/texts_pl.py`. Limity kanałów pochodzą z [tabeli Azure AI Bot Service](https://learn.microsoft.com/azure/bot-service/bot-service-channels-reference); limit 6 przycisków w Teams i 20 znaków w Messengerze warto sprawdzić przy pierwszym teście w tych kanałach.
 - **Baza pytań** to próbka przygotowana na potrzeby projektu (62 pytania: 36 podstawowych i 26 specjalistycznych, z zapasem do losowania zestawów). Podstawy prawne podano na poziomie artykułu ustawy lub rozporządzenia; przed oddaniem projektu warto je zweryfikować z aktualnym tekstem przepisów.
 
-## Testy i wdrożenie na Azure
-
-Instrukcja krok po kroku dla Windows, opis zasobów i macierz testów są w [03-wdrozenie-i-testy.md](../03-wdrozenie-i-testy.md). W skrócie:
+## Testy
 
 ```powershell
 pip install -r requirements-dev.txt
-python -m pytest                 # 161 testów jednostkowych, dialogowych i HTTP
-az login
-.\deploy\deploy.ps1 -WriteEnv    # Bicep + import pytań + ZIP deploy; na końcu adres strony demo
-.\deploy\cleanup.ps1             # usunięcie zasobów po ocenie
+python -m pytest                 # testy jednostkowe, dialogowe i HTTP
 ```
+
+## Wdrożenie ręczne na Azure
+
+Skryptów automatycznego wdrożenia nie ma w repozytorium: zasoby tworzymy ręcznie w Azure Portal. Ściągawka ustawień App Service (Linux):
+
+- **Stos:** Python 3.11. **Polecenie startowe:** `python -m aiohttp.web -H 0.0.0.0 -P 8000 app:init_func`.
+- **Ustawienia aplikacji:** `SCM_DO_BUILD_DURING_DEPLOYMENT=true`, `WEBSITES_PORT=8000` oraz zmienne z tabeli powyżej (sekrety najlepiej jako referencje do Key Vault: `@Microsoft.KeyVault(SecretUri=…)`).
+- **Kod:** `python deploy/package.py` tworzy `deploy/app.zip` bez testów i plików `.env`; paczkę wgrywa się przez ZIP deploy.
+- **Pytania w Cosmos DB:** `python -m tools.import_questions data/questions.json --strict` (z ustawionym `COSMOS_ENDPOINT`).
 
 Strona demo z Web Chat (`static/index.html`) jest pod adresem głównym aplikacji i pobiera token z `POST /api/token`.

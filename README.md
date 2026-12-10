@@ -56,8 +56,8 @@ To samo uruchamia CI na GitHubie (Linux z Pythonem 3.11 jak w App Service oraz W
 - **Sekrety nigdy w repozytorium.** Klucze Azure są tylko w `bot/.env` (ignorowany przez git) i w Key Vault. Wzór zmiennych: [bot/.env.example](bot/.env.example).
 - **Teksty dla użytkownika** tylko w `bot/resources/texts_pl.py`.
 - **Każda funkcja musi działać bez Azure OpenAI** (fallback do wyjaśnień z bazy) i lokalnie bez Azure.
-- **Nic na Azure** (wdrożenie, `cleanup.ps1`, zmiana ustawień) bez zgody właściciela subskrypcji.
+- **Nic na Azure** (wdrożenie, usuwanie zasobów, zmiana ustawień) bez zgody właściciela subskrypcji.
 
 ## Wdrożenie na Azure
 
-Skrypt `bot/deploy/deploy.ps1` (Bicep + import pytań + wdrożenie kodu), usuwanie zasobów `bot/deploy/cleanup.ps1`. Szczegóły w [bot/README.md](bot/README.md) i dokumencie 07.
+Wdrażamy ręcznie w Azure Portal; skryptów automatycznego wdrożenia nie ma w repozytorium. Paczkę ZIP z kodem buduje `python deploy/package.py` (z katalogu `bot`), a potrzebne ustawienia App Service opisuje [bot/README.md](bot/README.md#wdrożenie-ręczne-na-azure).
