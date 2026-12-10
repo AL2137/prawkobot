@@ -1,4 +1,4 @@
-"""Historia odpowiedzi, statystyki (FR-07, FR-08), dobór słabych stron (FR-09),
+"""Historia odpowiedzi, statystyki (FR-07, FR-08), powtórki metodą Leitnera (FR-09),
 cel dzienny i seria dni nauki."""
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone, tzinfo
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from repositories.base import ProgressRepository
@@ -20,9 +20,15 @@ logger = logging.getLogger(__name__)
 # Dzień nauki liczy się według czasu polskiego (północ w Polsce, nie UTC).
 DEFAULT_TIMEZONE = "Europe/Warsaw"
 
+# Powtórki metodą Leitnera: po ilu dniach pytanie z danego pudełka wraca do powtórki.
+# Błąd przenosi pytanie do pudełka 1 (powtórka od razu), poprawna odpowiedź w terminie o jedno
+# pudełko wyżej, a poprawna odpowiedź w ostatnim pudełku kończy powtórki tego pytania.
+LEITNER_INTERVALS_DAYS = {1: 0, 2: 1, 3: 3, 4: 7, 5: 14}
+LEITNER_LAST_BOX = max(LEITNER_INTERVALS_DAYS)
 
-def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+def utc_now_iso(now: Optional[datetime] = None) -> str:
+    return (now or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 def pseudonymize(channel_id: str, channel_user_id: str, salt: str) -> str:
@@ -120,26 +126,53 @@ def compute_stats(attempts: List[dict], recent_exams: int = 3) -> ProgressStats:
     return stats
 
 
-def select_weak_questions(attempts: List[dict], limit: int = 10) -> List[str]:
-    """Prosta odmiana powtórek rozłożonych w czasie: wynik pytania rośnie z każdym błędem
-    i maleje z każdą poprawną odpowiedzią, a świeży błąd ma dodatkową wagę. Pytanie wraca
-    do powtórki, dopóki ostatnia odpowiedź jest błędna albo błędów jest więcej niż trafień."""
+@dataclass(frozen=True)
+class ReviewPlan:
+    """Pytania, które dziś przypada powtórzyć, i najbliższy termin kolejnej powtórki (None: brak)."""
+
+    question_ids: List[str]
+    next_due: Optional[date] = None
+
+
+def _local_day(ts: str, tz: tzinfo) -> date:
+    return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(tz).date()
+
+
+def _leitner_box(items: List[dict], tz: tzinfo) -> Tuple[int, Optional[date]]:
+    """Pudełko pytania po całej historii odpowiedzi i termin powtórki (0: pytanie poza powtórkami)."""
+    box, due = 0, None
+    for attempt in items:
+        day = _local_day(attempt["ts"], tz)
+        if not attempt.get("correct"):
+            box = 1
+        elif box and day >= due:  # poprawna odpowiedź przed terminem nie przyspiesza awansu
+            box = box + 1 if box < LEITNER_LAST_BOX else 0
+        else:
+            continue
+        due = day + timedelta(days=LEITNER_INTERVALS_DAYS[box]) if box else None
+    return box, due
+
+
+def select_due_questions(attempts: List[dict], today: date, tz: tzinfo, limit: int = 10) -> ReviewPlan:
+    """Powtórki rozłożone w czasie (system Leitnera) liczone z historii odpowiedzi, bez osobnych
+    danych w bazie. Do powtórek trafia każde pytanie z błędną odpowiedzią; najpierw idą pytania
+    z niższych pudełek (świeższe błędy), a w pudełku te najdłużej czekające."""
     history: Dict[str, List[dict]] = defaultdict(list)
     for attempt in attempts:
-        if attempt.get("kind") == "answer":
+        if attempt.get("kind") == "answer" and attempt.get("ts"):
             history[attempt["questionId"]].append(attempt)
-    ranked = []
+    due_now, later = [], []
     for question_id, items in history.items():
-        items.sort(key=lambda a: a.get("ts", ""))
-        wrong = sum(1 for a in items if not a.get("correct"))
-        right = len(items) - wrong
-        last_wrong = not items[-1].get("correct")
-        if wrong == 0 or (not last_wrong and right >= wrong):
+        items.sort(key=lambda a: a["ts"])
+        box, due = _leitner_box(items, tz)
+        if not box:
             continue
-        score = 2 * wrong - right + (2 if last_wrong else 0)
-        ranked.append((score, items[-1].get("ts", ""), question_id))
-    ranked.sort(key=lambda r: (-r[0], r[1]))
-    return [question_id for _, _, question_id in ranked[:limit]]
+        if due <= today:
+            due_now.append((box, due, items[-1]["ts"], question_id))
+        else:
+            later.append(due)
+    due_now.sort()
+    return ReviewPlan([question_id for *_, question_id in due_now[:limit]], min(later) if later else None)
 
 
 class ProgressService:
@@ -158,9 +191,18 @@ class ProgressService:
     def _today(self) -> date:
         return self._clock().astimezone(self._tz).date()
 
+    def _now_iso(self) -> str:
+        return utc_now_iso(self._clock())
+
     @staticmethod
     def answer_attempt(
-        user_id: str, question: dict, given: Optional[str], correct: bool, time_ms: int, mode: str
+        user_id: str,
+        question: dict,
+        given: Optional[str],
+        correct: bool,
+        time_ms: int,
+        mode: str,
+        ts: Optional[str] = None,
     ) -> dict:
         return {
             "id": f"a-{uuid.uuid4().hex}",
@@ -172,13 +214,13 @@ class ProgressService:
             "correct": bool(correct),
             "timeMs": int(time_ms),
             "mode": mode,
-            "ts": utc_now_iso(),
+            "ts": ts or utc_now_iso(),
         }
 
     async def record_answer(
         self, user_id: str, question: dict, given: Optional[str], correct: bool, time_ms: int, mode: str
     ) -> DailyProgress:
-        attempt = self.answer_attempt(user_id, question, given, correct, time_ms, mode)
+        attempt = self.answer_attempt(user_id, question, given, correct, time_ms, mode, self._now_iso())
         await self._repository.add_attempts([attempt])
         return await self._touch_user(user_id, answers=1)
 
@@ -203,6 +245,7 @@ class ProgressService:
                     correct,
                     answer.time_ms if answer else 0,
                     "exam",
+                    self._now_iso(),
                 )
             )
         exam = {
@@ -214,7 +257,7 @@ class ProgressService:
             "passed": result.passed,
             "wrongIds": result.wrong_ids,
             "timedOutIds": result.timed_out_ids,
-            "ts": utc_now_iso(),
+            "ts": self._now_iso(),
         }
         documents.append(exam)
         await self._repository.add_attempts(documents)
@@ -223,8 +266,12 @@ class ProgressService:
     async def stats(self, user_id: str) -> ProgressStats:
         return compute_stats(await self._repository.list_attempts(user_id))
 
-    async def weak_questions(self, user_id: str, limit: int = 10) -> List[str]:
-        return select_weak_questions(await self._repository.list_attempts(user_id, "answer"), limit)
+    async def review_plan(self, user_id: str, limit: int = 10) -> ReviewPlan:
+        attempts = await self._repository.list_attempts(user_id, "answer")
+        return select_due_questions(attempts, self._today(), self._tz, limit)
+
+    def today(self) -> date:
+        return self._today()
 
     async def daily(self, user_id: str) -> DailyProgress:
         """Cel dzienny i seria do karty postępów. Seria trwa, jeśli ostatnia nauka była dziś albo wczoraj."""
@@ -242,7 +289,7 @@ class ProgressService:
         return await self._repository.delete_user_data(user_id)
 
     async def _touch_user(self, user_id: str, answers: int = 0, exams: int = 0) -> DailyProgress:
-        now = utc_now_iso()
+        now = self._now_iso()
         user = await self._repository.get_user(user_id) or {
             "userId": user_id,
             "createdAt": now,

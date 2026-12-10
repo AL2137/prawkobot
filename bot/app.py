@@ -2,7 +2,7 @@
 
 Endpointy:
 - POST /api/messages : aktywności z Azure AI Bot Service lub Bot Framework Emulator
-- GET  /health       : health-check dla App Service (NFR-03)
+- GET  /health       : health-check dla App Service (NFR-03); 503, gdy Cosmos DB nie odpowiada
 - POST /api/token    : wymiana sekretu Direct Line na krótkotrwały token dla Web Chat (rozdz. 6)
 - GET  /             : strona demo z Web Chat, jeśli istnieje plik static/index.html
 
@@ -32,7 +32,7 @@ from bot.prawko_bot import PrawkoBot
 from config import BASE_DIR, DefaultConfig
 from dialogs.common import BotServices
 from dialogs.main_dialog import MainDialog
-from repositories.memory_repo import InMemoryProgressRepository, JsonQuestionRepository
+from repositories.memory_repo import InMemoryProgressRepository, InMemoryReportRepository, JsonQuestionRepository
 from resources import texts_pl as T
 from services import telemetry
 from services.ai_service import AiService
@@ -40,6 +40,7 @@ from services.intent_service import IntentService
 from services.progress_service import ProgressService
 from services.question_service import QuestionService
 from services.rate_limit import RateLimiter
+from services.report_service import ReportService
 
 logger = logging.getLogger("prawkobot")
 
@@ -86,7 +87,12 @@ def create_services(config: DefaultConfig) -> tuple[BotServices, object]:
     """Buduje serwisy. Zwraca też kontekst Cosmos DB (lub None), żeby zamknąć go przy wyłączeniu."""
     cosmos_context = None
     if config.use_cosmos:
-        from repositories.cosmos_repo import CosmosContext, CosmosProgressRepository, CosmosQuestionRepository
+        from repositories.cosmos_repo import (
+            CosmosContext,
+            CosmosProgressRepository,
+            CosmosQuestionRepository,
+            CosmosReportRepository,
+        )
 
         cosmos_context = CosmosContext(
             endpoint=config.COSMOS_ENDPOINT,
@@ -98,9 +104,11 @@ def create_services(config: DefaultConfig) -> tuple[BotServices, object]:
         )
         question_repo = CosmosQuestionRepository(cosmos_context)
         progress_repo = CosmosProgressRepository(cosmos_context)
+        report_repo = CosmosReportRepository(cosmos_context)
     else:
         question_repo = JsonQuestionRepository(config.QUESTIONS_FILE)
         progress_repo = InMemoryProgressRepository()
+        report_repo = InMemoryReportRepository()
 
     ai = AiService(
         endpoint=config.AZURE_OPENAI_ENDPOINT,
@@ -120,6 +128,7 @@ def create_services(config: DefaultConfig) -> tuple[BotServices, object]:
         exam=config.EXAM,
         user_id_salt=config.USER_ID_SALT,
         expert_limiter=RateLimiter(config.EXPERT_LIMIT_PER_HOUR, HOUR_SECONDS),
+        reports=ReportService(report_repo, RateLimiter(config.REPORT_LIMIT_PER_HOUR, HOUR_SECONDS)),
     )
     return services, cosmos_context
 
@@ -162,13 +171,17 @@ def create_app(config: DefaultConfig | None = None) -> web.Application:
             raise web.HTTPUnauthorized() from error
 
     async def health(_: Request) -> Response:
+        # Bez działającej bazy bot nie zapisze postępów ani nie pobierze pytań: 503 sprawia,
+        # że App Service (Health check) wyłącza i restartuje taką instancję.
+        healthy = cosmos_context is None or await cosmos_context.check(config.HEALTH_TIMEOUT_SECONDS)
         return json_response(
             {
-                "status": "ok",
-                "storage": "cosmos" if config.use_cosmos else "memory",
+                "status": "ok" if healthy else "error",
+                "storage": "memory" if cosmos_context is None else "cosmos",
                 "ai": "azure-openai" if services.ai.available else "static",
                 "telemetry": telemetry.is_enabled(),
-            }
+            },
+            status=200 if healthy else 503,
         )
 
     token_limiter = RateLimiter(config.TOKEN_LIMIT_PER_HOUR, HOUR_SECONDS)

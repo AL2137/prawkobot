@@ -79,6 +79,7 @@ TEXT_COMMANDS = {
     "next": "Dalej",
     "continue": "Kontynuuj",
     "mistakes": "Przejrzyj błędy",
+    "report": "Zgłoś błąd",
 }
 TEXT_OPTIONS_HINT = "Napisz: {options}"
 
@@ -114,11 +115,29 @@ LEARN_ALL_ASKED = "Wszystkie pytania z tego działu pojawiły się już w tej se
 # --- Powtórka (FR-09) ---
 REVIEW_HEADER = "Powtórka · {category} · {n}/{total}"
 REVIEW_EMPTY = (
-    "Nie mam jeszcze czego powtarzać: nie znalazłem pytań, na które często odpowiadasz źle. "
+    "Nie mam jeszcze czego powtarzać: nie masz pytań z błędną odpowiedzią. "
     "Rozwiąż kilka pytań w nauce tematycznej albo egzamin próbny."
 )
-REVIEW_INTRO = "Liczba pytań do powtórki: {count}. To pytania, na które najczęściej odpowiadasz źle. Do dzieła!"
-REVIEW_DONE_TEXT = "Poprawnie: {correct} z {total}. Pytania, które opanujesz, przestaną pojawiać się w powtórce."
+REVIEW_INTRO = (
+    "Liczba pytań do powtórki: {count}. Świeże błędy wracają od razu, "
+    "a pytania, które już umiesz, coraz rzadziej (po 1, 3, 7 i 14 dniach). Do dzieła!"
+)
+REVIEW_DONE_TEXT = (
+    "Poprawnie: {correct} z {total}. Dobrze rozwiązane pytania wrócą za kilka dni, "
+    "a po pięciu poprawnych powtórkach znikną z listy."
+)
+REVIEW_NOTHING_DUE = "Na dziś nie masz nic do powtórki 👍 Kolejne pytania wrócą {when}."
+REVIEW_WHEN_TOMORROW = "jutro"
+REVIEW_WHEN_DAYS = "za {days} dni"
+
+# --- Zgłoszenie błędu w pytaniu ---
+BTN_REPORT = "Zgłoś błąd"
+REPORT_ASK = (
+    "Co jest nie tak z tym pytaniem? Opisz krótko, np. „zła poprawna odpowiedź”, „literówka”, "
+    "„nieaktualny przepis”. Napisz „anuluj”, jeśli się rozmyślisz."
+)
+REPORT_THANKS = "Dziękuję! Zgłoszenie zapisane, sprawdzimy to pytanie."
+REPORT_LIMITED = "Wykorzystano limit zgłoszeń na godzinę. Spróbuj ponownie za {minutes} min."
 
 # --- Egzamin (FR-05, FR-06, US-03) ---
 EXAM_INTRO = (

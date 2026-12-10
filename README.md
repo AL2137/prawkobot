@@ -1,16 +1,18 @@
 # PrawkoBot
 
-Chatbot po polsku do nauki na egzamin teoretyczny prawa jazdy kat. B. Projekt zaliczeniowy na Azure for Students: Python, Bot Framework SDK 4.17, Azure AI Bot Service, Azure OpenAI, Cosmos DB.
+Chatbot po polsku do nauki na egzamin teoretyczny prawa jazdy kategorii B. Napisany w Pythonie na Bot Framework SDK; w Azure korzysta z Azure AI Bot Service, Azure OpenAI, Cosmos DB i Application Insights, a lokalnie działa bez żadnych usług chmurowych.
 
-Tryby: nauka tematyczna, egzamin próbny (32 pytania, 74 pkt, próg 68), powtórka słabych stron, „Zapytaj eksperta” (AI), moje postępy. Bot działa w Web Chat, Teams, Facebook Messenger, Telegramie, Slacku i SMS: sam dopasowuje odpowiedzi do możliwości kanału.
+## Funkcje
 
-## Struktura repozytorium
+- **Nauka tematyczna:** pytania z wybranego działu, wynik i wyjaśnienie po każdej odpowiedzi.
+- **Egzamin próbny** jak na prawdziwym egzaminie: 32 pytania, 74 pkt, próg 68 pkt, limity czasu, bez powrotu do poprzednich pytań, a na koniec przegląd błędów z wyjaśnieniami.
+- **Powtórki rozłożone w czasie** (system Leitnera): pytania z błędną odpowiedzią wracają od razu, a opanowane coraz rzadziej.
+- **Moje postępy:** statystyki w działach, wyniki egzaminów, cel dzienny, seria dni nauki i przycisk ćwiczenia najsłabszego działu.
+- **Zapytaj eksperta:** pytania z przepisów ruchu drogowego, na które odpowiada Azure OpenAI z kontekstem z bazy pytań. Bez AI bot pokazuje pasujące pytania z bazy.
+- **Zgłoś błąd w pytaniu:** krótki opis od użytkownika trafia do bazy do sprawdzenia.
+- **Wiele kanałów:** Web Chat, Teams, Facebook Messenger, Telegram, Slack, SMS. Bot sam dopasowuje odpowiedzi do możliwości kanału.
 
-| Ścieżka | Zawartość |
-|---|---|
-| [`bot/`](bot/) | Kod bota, testy, skrypty wdrożenia. Opis kodu: [bot/README.md](bot/README.md) |
-| [`07-przekazanie-dla-agentow.md`](07-przekazanie-dla-agentow.md) | Stan projektu, zasady, znane problemy (dla nowych osób i agentów AI) |
-| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Automatyczne testy przy każdym pushu i pull requeście |
+Każda funkcja działa także bez Azure OpenAI: wtedy wyjaśnienia pochodzą z bazy pytań.
 
 ## Uruchomienie lokalnie (Windows)
 
@@ -47,17 +49,8 @@ ruff format --check .         # formatowanie (ruff format . poprawia)
 python -m tools.smoke_test    # wszystkie scenariusze rozmowy
 ```
 
-To samo uruchamia CI na GitHubie (Linux z Pythonem 3.11 jak w App Service oraz Windows).
+Te same testy uruchamia CI na GitHubie ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) na Linuksie z Pythonem 3.11 i na Windows.
 
-## Praca w zespole
+## Dokumentacja kodu
 
-- **Podział:** kod bota jest w `bot/`. Podłączenie kanałów (Teams, Facebook, inne) odbywa się w Azure AI Bot Service, bez zmian w kodzie; jak bot dopasowuje odpowiedzi do kanału, opisuje [bot/README.md](bot/README.md) (`cards/channels.py`).
-- **Zmiany przez gałęzie i pull requesty:** `git switch -c nazwa-zmiany`, commit, `git push -u origin nazwa-zmiany`, potem pull request do `main`. Scalamy po zielonym CI.
-- **Sekrety nigdy w repozytorium.** Klucze Azure są tylko w `bot/.env` (ignorowany przez git) i w Key Vault. Wzór zmiennych: [bot/.env.example](bot/.env.example).
-- **Teksty dla użytkownika** tylko w `bot/resources/texts_pl.py`.
-- **Każda funkcja musi działać bez Azure OpenAI** (fallback do wyjaśnień z bazy) i lokalnie bez Azure.
-- **Nic na Azure** (wdrożenie, usuwanie zasobów, zmiana ustawień) bez zgody właściciela subskrypcji.
-
-## Wdrożenie na Azure
-
-Wdrażamy ręcznie w Azure Portal; skryptów automatycznego wdrożenia nie ma w repozytorium. Paczkę ZIP z kodem buduje `python deploy/package.py` (z katalogu `bot`), a potrzebne ustawienia App Service opisuje [bot/README.md](bot/README.md#wdrożenie-ręczne-na-azure).
+Opis architektury, konfiguracji usług Azure i decyzji projektowych: [bot/README.md](bot/README.md).

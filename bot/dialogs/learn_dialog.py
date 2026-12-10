@@ -25,7 +25,9 @@ from dialogs.common import (
     send_typing,
     submit_value,
     user_id,
+    wants_report,
 )
+from dialogs.report_dialog import ReportDialog
 from resources import texts_pl as T
 from services.question_service import allowed_answers
 from services.scoring_service import normalize_answer
@@ -45,6 +47,7 @@ class LearnDialog(ComponentDialog):
         self.add_dialog(TextPrompt(ANSWER_PROMPT, answer_validator))
         self.add_dialog(TextPrompt(NEXT_PROMPT, next_validator))
         self.add_dialog(TextPrompt(CONTINUE_PROMPT, next_validator))
+        self.add_dialog(ReportDialog(services))
         self.add_dialog(
             WaterfallDialog(
                 self._loop_id,
@@ -52,6 +55,7 @@ class LearnDialog(ComponentDialog):
                     self.prepare_step,
                     self.question_step,
                     self.answer_step,
+                    self.report_step,
                     self.after_feedback_step,
                     self.loop_step,
                 ],
@@ -113,13 +117,19 @@ class LearnDialog(ComponentDialog):
         await send_daily_goal(step.context, daily)
         await send_typing(step.context)
         explanation = await self.services.ai.explain(question, given)
+        reportable = self.services.reports is not None
+        card = builders.feedback_card(question, given, explanation.text, explanation.source, reportable)
         return await step.prompt(
             NEXT_PROMPT,
-            PromptOptions(
-                prompt=card_message(builders.feedback_card(question, given, explanation.text, explanation.source)),
-                validations={"qid": question["id"]},
-            ),
+            PromptOptions(prompt=card_message(card), validations={"qid": question["id"], "report": reportable}),
         )
+
+    async def report_step(self, step: WaterfallStepContext) -> DialogTurnResult:
+        """„Zgłoś błąd” zamiast „Dalej”: po zgłoszeniu seria idzie dalej jak po „Dalej”."""
+        if self.services.reports is not None and wants_report(step.context, step.result):
+            qid = step.values["state"]["current"]
+            return await step.begin_dialog(ReportDialog.__name__, {"qid": qid, "mode": self.MODE})
+        return await step.next(step.result)
 
     async def after_feedback_step(self, step: WaterfallStepContext) -> DialogTurnResult:
         state = step.values["state"]

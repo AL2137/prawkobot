@@ -16,6 +16,7 @@ from services.intent_service import CANCEL, MENU, IntentService, global_command,
 from services.progress_service import DailyProgress, ProgressService, pseudonymize
 from services.question_service import QuestionService
 from services.rate_limit import RateLimiter
+from services.report_service import ReportService
 from services.scoring_service import normalize_answer
 
 # Identyfikatory promptów współdzielone przez dialogi.
@@ -27,6 +28,7 @@ FREE_TEXT_PROMPT = "FreeTextPrompt"
 _NEXT_WORDS = {"dalej", "next", "nastepne", "nastepne pytanie", "kontynuuj", "continue", "ok", "tak", "jeszcze"}
 _YES_WORDS = {"tak", "t", "yes", "y", "potwierdzam", "jasne", "oczywiscie"}
 _NO_WORDS = {"nie", "n", "no", "anuluj", "rezygnuje"}
+_REPORT_WORDS = {"zglos blad", "zglos", "zgloszenie", "blad w pytaniu", "zglos blad w pytaniu"}
 
 
 @dataclass
@@ -39,6 +41,8 @@ class BotServices:
     user_id_salt: str
     # Limit pytań do eksperta na użytkownika (Z-2); None = bez limitu.
     expert_limiter: Optional[RateLimiter] = None
+    # Zgłoszenia błędów w pytaniach; None = bez przycisku „Zgłoś błąd”.
+    reports: Optional[ReportService] = None
 
 
 def submit_value(context: TurnContext) -> dict:
@@ -100,8 +104,14 @@ async def answer_validator(prompt_context: PromptValidatorContext) -> bool:
     return False
 
 
+def wants_report(context: TurnContext, text: Optional[str]) -> bool:
+    """Przycisk „Zgłoś błąd” albo wpisane „zgłoś błąd” (także szybka odpowiedź w Messengerze)."""
+    return submit_value(context).get("action") == "report" or normalize(text) in _REPORT_WORDS
+
+
 async def next_validator(prompt_context: PromptValidatorContext) -> bool:
-    """Przycisk „Dalej” / „Kontynuuj” albo wpisane „dalej”."""
+    """Przycisk „Dalej” / „Kontynuuj” albo wpisane „dalej”. Z validations["report"] przyjmuje też
+    „Zgłoś błąd”, które dialog obsługuje w następnym kroku."""
     validations = prompt_context.options.validations or {}
     context = prompt_context.context
     value = submit_value(context)
@@ -111,6 +121,8 @@ async def next_validator(prompt_context: PromptValidatorContext) -> bool:
     if value.get("action") in ("next", "continue", "mistakes"):
         return True
     text = prompt_context.recognized.value if prompt_context.recognized.succeeded else ""
+    if validations.get("report") and wants_report(context, text):
+        return True
     if normalize(text) in _NEXT_WORDS | set(validations.get("extra_words", ())):
         return True
     await context.send_activity(validations.get("hint", T.CHOOSE_NEXT))

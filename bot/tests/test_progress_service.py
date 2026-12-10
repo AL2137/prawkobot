@@ -1,13 +1,13 @@
 """Historia odpowiedzi (FR-07), statystyki (FR-08), powtórka (FR-09), reset (FR-15),
 pseudonimizacja (NFR-08)."""
 
-from datetime import datetime
+from datetime import date, datetime, timezone
 
 from conftest import make_question
 
 from config import ExamConfig
 from repositories.memory_repo import InMemoryProgressRepository
-from services.progress_service import ProgressService, compute_stats, pseudonymize, select_weak_questions
+from services.progress_service import ProgressService, compute_stats, pseudonymize, select_due_questions
 from services.scoring_service import ExamAnswer, score_exam
 
 
@@ -60,26 +60,77 @@ def test_weakest_category_none_when_everything_correct():
     assert compute_stats(attempts).weakest_category is None
 
 
-def test_select_weak_questions_ranking():
+UTC = timezone.utc
+
+
+def test_leitner_new_mistakes_are_due_immediately_and_known_questions_wait():
     attempts = [
-        # Q1: dwa błędy, ostatni błędny -> najwyżej
+        # Q1: dwa błędy -> pudełko 1, do powtórki od razu
         _answer("Q1", False, "2026-01-01T10:00:00Z"),
         _answer("Q1", False, "2026-01-01T10:01:00Z"),
-        # Q2: jeden błąd
+        # Q2: jeden błąd -> pudełko 1
         _answer("Q2", False, "2026-01-01T10:02:00Z"),
-        # Q3: błąd, potem poprawka -> opanowane, nie wraca
+        # Q3: błąd, potem poprawka -> pudełko 2, wraca dopiero jutro
         _answer("Q3", False, "2026-01-01T10:03:00Z"),
         _answer("Q3", True, "2026-01-01T10:04:00Z"),
-        # Q4: zawsze dobrze -> nie wraca
+        # Q4: zawsze dobrze -> nie trafia do powtórek
         _answer("Q4", True, "2026-01-01T10:05:00Z"),
-        # Q5: dwa błędy i jedna poprawka -> błędów więcej niż trafień, wraca
-        _answer("Q5", False, "2026-01-01T10:06:00Z"),
-        _answer("Q5", False, "2026-01-01T10:07:00Z"),
-        _answer("Q5", True, "2026-01-01T10:08:00Z"),
     ]
-    assert select_weak_questions(attempts) == ["Q1", "Q2", "Q5"]
-    assert select_weak_questions(attempts, limit=1) == ["Q1"]
-    assert select_weak_questions([]) == []
+    plan = select_due_questions(attempts, today=date(2026, 1, 1), tz=UTC)
+    assert plan.question_ids == ["Q1", "Q2"]
+    assert plan.next_due == date(2026, 1, 2)
+    assert select_due_questions(attempts, today=date(2026, 1, 1), tz=UTC, limit=1).question_ids == ["Q1"]
+    assert select_due_questions(attempts, today=date(2026, 1, 2), tz=UTC).question_ids == ["Q1", "Q2", "Q3"]
+
+
+def test_leitner_intervals_grow_and_mastered_question_leaves_review():
+    days = ["2026-01-01", "2026-01-02", "2026-01-05", "2026-01-12", "2026-01-26"]
+    attempts = [_answer("Q1", False, "2026-01-01T08:00:00Z")]
+    expected_next = [date(2026, 1, 2), date(2026, 1, 5), date(2026, 1, 12), date(2026, 1, 26), None]
+    for day, next_due in zip(days, expected_next, strict=True):
+        assert select_due_questions(attempts, today=date.fromisoformat(day), tz=UTC).question_ids == ["Q1"]
+        attempts.append(_answer("Q1", True, f"{day}T09:00:00Z"))
+        plan = select_due_questions(attempts, today=date.fromisoformat(day), tz=UTC)
+        assert plan.question_ids == [] and plan.next_due == next_due
+
+
+def test_leitner_early_correct_answer_does_not_promote_but_mistake_resets():
+    attempts = [
+        _answer("Q1", False, "2026-01-01T08:00:00Z"),
+        _answer("Q1", True, "2026-01-01T08:01:00Z"),  # pudełko 2, termin 2 stycznia
+        _answer("Q1", True, "2026-01-01T08:02:00Z"),  # przed terminem: bez awansu
+    ]
+    plan = select_due_questions(attempts, today=date(2026, 1, 1), tz=UTC)
+    assert plan.question_ids == [] and plan.next_due == date(2026, 1, 2)
+    attempts.append(_answer("Q1", False, "2026-01-01T08:03:00Z"))  # błąd: z powrotem do pudełka 1
+    assert select_due_questions(attempts, today=date(2026, 1, 1), tz=UTC).question_ids == ["Q1"]
+
+
+def test_leitner_oldest_overdue_lower_box_first():
+    attempts = [
+        _answer("Q1", False, "2026-01-01T08:00:00Z"),
+        _answer("Q1", True, "2026-01-01T08:01:00Z"),  # pudełko 2, termin 2.01
+        _answer("Q2", False, "2026-01-03T08:00:00Z"),  # pudełko 1
+        _answer("Q3", False, "2026-01-01T08:00:00Z"),
+        _answer("Q3", True, "2026-01-01T08:01:00Z"),
+        _answer("Q3", True, "2026-01-02T08:01:00Z"),  # pudełko 3, termin 5.01
+    ]
+    plan = select_due_questions(attempts, today=date(2026, 1, 10), tz=UTC)
+    assert plan.question_ids == ["Q2", "Q1", "Q3"]
+    assert select_due_questions([], today=date(2026, 1, 1), tz=UTC).question_ids == []
+    assert select_due_questions([], today=date(2026, 1, 1), tz=UTC).next_due is None
+
+
+async def test_review_plan_uses_polish_calendar_days():
+    clock = Clock("2026-12-10T21:30:00+00:00")  # 22:30 w Polsce
+    service = ProgressService(InMemoryProgressRepository(), clock=clock)
+    question = make_question("Q-1")
+    await service.record_answer("u-1", question, "NIE", False, 100, "learn")
+    await service.record_answer("u-1", question, "TAK", True, 100, "review")
+    assert (await service.review_plan("u-1")).question_ids == []
+    clock.set("2026-12-10T23:30:00+00:00")  # 00:30 w Polsce, już 11 grudnia
+    plan = await service.review_plan("u-1")
+    assert plan.question_ids == ["Q-1"]
 
 
 async def test_record_answer_stores_full_history():
@@ -121,12 +172,12 @@ async def test_reset_removes_all_user_data_only():
     assert len(await repo.list_attempts("u-2")) == 1
 
 
-async def test_weak_questions_from_repository():
+async def test_review_plan_from_repository():
     repo = InMemoryProgressRepository()
     service = ProgressService(repo)
     await service.record_answer("u-1", make_question("Q-1"), "NIE", False, 100, "learn")
     await service.record_answer("u-1", make_question("Q-2"), "TAK", True, 100, "learn")
-    assert await service.weak_questions("u-1") == ["Q-1"]
+    assert (await service.review_plan("u-1")).question_ids == ["Q-1"]
 
 
 # --- Cel dzienny i seria dni nauki ---

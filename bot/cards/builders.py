@@ -142,23 +142,37 @@ def _explanation_blocks(
     return blocks
 
 
-def feedback_card(question: dict, given: Optional[str], explanation: str, source: str) -> Attachment:
+def _after_answer_actions(question: dict, reportable: bool) -> List[dict]:
+    actions = [_submit(T.BTN_NEXT, action="next", qid=question["id"])]
+    if reportable:
+        actions.append(_submit(T.BTN_REPORT, action="report", qid=question["id"]))
+    actions.append(_submit(T.BTN_MENU, action="menu"))
+    return actions
+
+
+def feedback_card(
+    question: dict, given: Optional[str], explanation: str, source: str, reportable: bool = False
+) -> Attachment:
     """Karta po odpowiedzi w nauce: wynik, poprawna odpowiedź, wyjaśnienie i „Dalej” (FR-04)."""
     body = [_text(question["text"], size="Small", isSubtle=True)]
     body += _explanation_blocks(question, given, explanation, source, show_result=True)
-    actions = [_submit(T.BTN_NEXT, action="next", qid=question["id"]), _submit(T.BTN_MENU, action="menu")]
-    return _card(body, actions)
+    return _card(body, _after_answer_actions(question, reportable))
 
 
 def mistake_card(
-    question: dict, given: Optional[str], timed_out: bool, explanation: str, source: str, header: str
+    question: dict,
+    given: Optional[str],
+    timed_out: bool,
+    explanation: str,
+    source: str,
+    header: str,
+    reportable: bool = False,
 ) -> Attachment:
     """Przegląd błędu po egzaminie (FR-06)."""
     body = _question_body(question, header)
     note = T.EXAM_TIMEOUT_NOTE if timed_out else ""
     body += _explanation_blocks(question, given, explanation, source, show_result=False, note=note)
-    actions = [_submit(T.BTN_NEXT, action="next", qid=question["id"]), _submit(T.BTN_MENU, action="menu")]
-    return _card(body, actions)
+    return _card(body, _after_answer_actions(question, reportable))
 
 
 def continue_card(title: str, text: str) -> Attachment:

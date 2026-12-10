@@ -37,3 +37,13 @@ class ProgressRepository(ABC):
     @abstractmethod
     async def delete_user_data(self, user_id: str) -> int:
         """Usuwa profil i całą historię użytkownika (FR-15, RODO). Zwraca liczbę usuniętych dokumentów."""
+
+
+class ReportRepository(ABC):
+    @abstractmethod
+    async def add_report(self, report: dict) -> None:
+        """Zapisuje zgłoszenie błędu w pytaniu (kontener reports, klucz partycji /questionId)."""
+
+    @abstractmethod
+    async def list_reports(self) -> List[dict]:
+        """Wszystkie zgłoszenia, od najstarszych."""

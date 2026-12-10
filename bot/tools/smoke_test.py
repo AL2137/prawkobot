@@ -214,8 +214,8 @@ async def main():
     assert f"Poprawnie: {n_review} z {n_review}" in q_out[0].text, describe(q_out[0])
     assert "Co robimy" in json.dumps(last_card(q_out), ensure_ascii=False)
     out = await h.send(value={"action": "review"})
-    # Po poprawieniu wszystkich błędów powtórka jest pusta.
-    assert "Nie mam jeszcze czego powtarzać" in out[0].text, describe(out[0])
+    # Po poprawieniu wszystkich błędów na dziś nie ma powtórek (Leitner: wrócą jutro).
+    assert "Na dziś nie masz nic do powtórki" in out[0].text, describe(out[0])
 
     # --- Egzamin z przerwaniem ---
     out = await h.send(value={"action": "exam"})

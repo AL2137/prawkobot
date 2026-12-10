@@ -1,5 +1,5 @@
 """Powtórka słabych stron (FR-09): ta sama mechanika co nauka tematyczna, ale pytania
-pochodzą z listy wybranej przez ProgressService.select_weak_questions."""
+pochodzą z planu powtórek metodą Leitnera (ProgressService.review_plan)."""
 
 from __future__ import annotations
 
@@ -20,13 +20,17 @@ class ReviewDialog(LearnDialog):
         state = dict(step.options or {})
         if "queue" not in state:
             limit = self.services.exam.review_batch_size
-            queue = await self.services.progress.weak_questions(
-                user_id(step.context, self.services.user_id_salt), limit
-            )
+            progress = self.services.progress
+            plan = await progress.review_plan(user_id(step.context, self.services.user_id_salt), limit)
             # Pytania usunięte z bazy po udzieleniu odpowiedzi są pomijane.
-            queue = [q["id"] for q in await self.services.questions.get_many(queue)]
+            queue = [q["id"] for q in await self.services.questions.get_many(plan.question_ids)]
             if not queue:
-                await step.context.send_activity(T.REVIEW_EMPTY)
+                if plan.next_due is None:
+                    await step.context.send_activity(T.REVIEW_EMPTY)
+                else:
+                    days = (plan.next_due - progress.today()).days
+                    when = T.REVIEW_WHEN_TOMORROW if days <= 1 else T.REVIEW_WHEN_DAYS.format(days=days)
+                    await step.context.send_activity(T.REVIEW_NOTHING_DUE.format(when=when))
                 return await step.end_dialog()
             await step.context.send_activity(T.REVIEW_INTRO.format(count=len(queue)))
             state = {"queue": queue, "asked": [], "count": 0, "correct": 0, "category": "review"}

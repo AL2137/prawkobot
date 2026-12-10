@@ -123,6 +123,9 @@ class DefaultConfig:
     EXPERT_LIMIT_PER_HOUR: int = int(_env("EXPERT_LIMIT_PER_HOUR", "20"))
     AI_CALLS_PER_HOUR: int = int(_env("AI_CALLS_PER_HOUR", "300"))
     TOKEN_LIMIT_PER_HOUR: int = int(_env("TOKEN_LIMIT_PER_HOUR", "30"))
+    REPORT_LIMIT_PER_HOUR: int = int(_env("REPORT_LIMIT_PER_HOUR", "10"))
+    # Ile sekund /health czeka na odpowiedź Cosmos DB, zanim zgłosi błąd.
+    HEALTH_TIMEOUT_SECONDS: float = float(_env("HEALTH_TIMEOUT_SECONDS", "5"))
 
     DIRECT_LINE_SECRET: str = _env("DIRECT_LINE_SECRET")
     DIRECT_LINE_ENDPOINT: str = _env("DIRECT_LINE_ENDPOINT", "https://europe.directline.botframework.com")

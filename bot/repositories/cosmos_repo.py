@@ -1,6 +1,6 @@
 """Repozytoria na Azure Cosmos DB for NoSQL (baza prawkobot, rozdz. 5.4 dokumentu 01).
 
-Kontenery: questions (/category), users (/userId), attempts (/userId). Stan rozmowy (botstate)
+Kontenery: questions (/category), users (/userId), attempts (/userId), reports (/questionId). Stan rozmowy (botstate)
 obsługuje osobno CosmosDbPartitionedStorage z Bot Framework (patrz create_storage w app.py).
 """
 
@@ -14,13 +14,14 @@ from azure.cosmos import PartitionKey
 from azure.cosmos.aio import CosmosClient, DatabaseProxy
 from azure.cosmos.exceptions import CosmosResourceNotFoundError
 
-from repositories.base import ProgressRepository, QuestionRepository
+from repositories.base import ProgressRepository, QuestionRepository, ReportRepository
 
 logger = logging.getLogger(__name__)
 
 QUESTIONS = "questions"
 USERS = "users"
 ATTEMPTS = "attempts"
+REPORTS = "reports"
 
 
 class CosmosContext:
@@ -68,10 +69,23 @@ class CosmosContext:
                         partition_key=PartitionKey(path="/userId"),
                         default_ttl=self._attempts_ttl,
                     )
+                    await database.create_container_if_not_exists(
+                        id=REPORTS, partition_key=PartitionKey(path="/questionId")
+                    )
                 else:
                     database = self._client.get_database_client(self._database_name)
                 self._database = database
         return self._database
+
+    async def check(self, timeout_seconds: float = 5.0) -> bool:
+        """Health-check: czy baza odpowiada (odczyt metadanych bazy, ok. 1 RU)."""
+        try:
+            database = await asyncio.wait_for(self.database(), timeout_seconds)
+            await asyncio.wait_for(database.read(), timeout_seconds)
+            return True
+        except Exception as error:  # noqa: BLE001 - każdy błąd oznacza niedostępną bazę
+            logger.error("Cosmos DB nie odpowiada na health-check: %s", type(error).__name__)
+            return False
 
     async def container(self, name: str):
         return (await self.database()).get_container_client(name)
@@ -149,6 +163,20 @@ class CosmosProgressRepository(ProgressRepository):
         except CosmosResourceNotFoundError:
             pass
         return removed
+
+
+class CosmosReportRepository(ReportRepository):
+    def __init__(self, context: CosmosContext):
+        self._context = context
+
+    async def add_report(self, report: dict) -> None:
+        container = await self._context.container(REPORTS)
+        await container.create_item(report)
+
+    async def list_reports(self) -> List[dict]:
+        container = await self._context.container(REPORTS)
+        items = container.query_items(query="SELECT * FROM c ORDER BY c.ts ASC")
+        return [_strip_system_fields(item) async for item in items]
 
 
 def _strip_system_fields(item: dict) -> dict:

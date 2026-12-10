@@ -9,8 +9,10 @@ from botbuilder.schema import ActivityTypes
 from conftest import BotHarness, button_titles, card_qid, card_text, last_card
 
 from dialogs import exam_dialog
+from repositories.memory_repo import InMemoryReportRepository
 from services.progress_service import ProgressService
 from services.rate_limit import RateLimiter
+from services.report_service import ReportService
 
 
 async def start_exam(h: BotHarness):
@@ -282,8 +284,9 @@ async def test_review_of_wrong_answers(harness):
         feedback, _ = await harness.answer(out, correct=True)
         out = await harness.send("dalej")
     assert "Poprawnie: 3 z 3" in out[0].text
+    # Leitner: poprawione pytania wracają dopiero jutro.
     out = await harness.send("powtórka")
-    assert "Nie mam jeszcze czego powtarzać" in out[0].text
+    assert "Na dziś nie masz nic do powtórki" in out[0].text and "jutro" in out[0].text
 
 
 # --- FR-10, FR-13, NFR-17: zapytaj eksperta ---
@@ -479,3 +482,77 @@ async def test_progress_card_shows_daily_goal_progress(harness):
     out = await harness.send("menu")
     out = await harness.click(out, action="progress")
     assert f"Cel na dziś: 1/{harness.services.exam.daily_goal} pytań" in card_text(out)
+
+
+# --- Zgłaszanie błędu w pytaniu ---
+
+
+def report_harness(limit: int = 10) -> BotHarness:
+    h = BotHarness()
+    h.report_repo = InMemoryReportRepository()
+    h.services.reports = ReportService(h.report_repo, RateLimiter(limit, 3600))
+    return h
+
+
+async def _learn_feedback(h: BotHarness):
+    await h.send("nauka")
+    out = await h.send("znaki")
+    return await h.answer(out, correct=False)
+
+
+async def test_report_question_error_from_feedback_card():
+    h = report_harness()
+    feedback, question = await _learn_feedback(h)
+    assert "Zgłoś błąd" in button_titles(last_card(feedback))
+    out = await h.click(feedback, action="report")
+    assert "Opisz krótko" in out[0].text
+    out = await h.send("Poprawna odpowiedź powinna brzmieć NIE")
+    assert "Dziękuję" in out[0].text
+    assert card_qid(last_card(out)) and card_qid(last_card(out)) != question["id"]  # nauka trwa dalej
+    [report] = await h.report_repo.list_reports()
+    assert report["questionId"] == question["id"] and report["category"] == question["category"]
+    assert report["text"] == "Poprawna odpowiedź powinna brzmieć NIE" and report["mode"] == "learn"
+    assert report["status"] == "new" and report["ts"].endswith("Z")
+    assert "userId" not in report  # zgłoszenie nie zawiera identyfikatora użytkownika
+
+
+async def test_report_typed_as_text_and_long_description_is_trimmed():
+    h = report_harness()
+    feedback, _ = await _learn_feedback(h)
+    out = await h.send("zgłoś błąd")
+    assert "Opisz krótko" in out[0].text
+    await h.send("x" * 2000)
+    [report] = await h.report_repo.list_reports()
+    assert len(report["text"]) == 500
+
+
+async def test_reports_limited_per_user():
+    h = report_harness(limit=1)
+    feedback, _ = await _learn_feedback(h)
+    out = await h.click(feedback, action="report")
+    out = await h.send("literówka")
+    feedback, _ = await h.answer(out, correct=True)
+    out = await h.click(feedback, action="report")
+    assert "limit zgłoszeń" in out[0].text
+    assert card_qid(last_card(out))  # bez pytania o opis: od razu kolejne pytanie
+    assert len(await h.report_repo.list_reports()) == 1
+
+
+async def test_no_report_button_without_report_service(harness):
+    feedback, _ = await _learn_feedback(harness)
+    assert "Zgłoś błąd" not in button_titles(last_card(feedback))
+
+
+async def test_report_from_exam_mistakes_review():
+    h = report_harness()
+    out = await start_exam(h)
+    for i in range(32):
+        out, question = await h.answer(out, correct=i >= 2)
+        if i == 0:
+            first_wrong = question
+    out = await h.click(out, action="mistakes")
+    out = await h.click(out, action="report")
+    out = await h.send("nieaktualne zdjęcie")
+    assert "Dziękuję" in out[0].text and "Błąd 2/2" in card_text(out)
+    [report] = await h.report_repo.list_reports()
+    assert report["questionId"] == first_wrong["id"] and report["mode"] == "exam"

@@ -239,3 +239,22 @@ async def test_facebook_progress_quick_reply_practices_weakest_category():
     assert "Pierwszeństwo" in suggested(out)
     out = await h.send("Pierwszeństwo")
     assert f"{T.CATEGORY_NAMES['pierwszenstwo']} · pytanie 1" in all_text(out)
+
+
+async def test_facebook_report_question_by_quick_reply():
+    from repositories.memory_repo import InMemoryReportRepository
+    from services.rate_limit import RateLimiter
+    from services.report_service import ReportService
+
+    h = BotHarness(channel_id="facebook")
+    repo = InMemoryReportRepository()
+    h.services.reports = ReportService(repo, RateLimiter(10, 3600))
+    await h.send(T.TEXT_COMMANDS["learn"])
+    out = await h.send(T.CATEGORY_NAMES["znaki"])
+    question = next(q for q in await h.services.questions.all_questions() if q["text"] in all_text(out))
+    out = await h.send(question["correct"])
+    assert suggested(out) == [T.TEXT_COMMANDS["next"], T.TEXT_COMMANDS["report"], T.TEXT_COMMANDS["menu"]]
+    out = await h.send(T.TEXT_COMMANDS["report"])
+    await h.send("literówka w treści")
+    [report] = await repo.list_reports()
+    assert report["questionId"] == question["id"]

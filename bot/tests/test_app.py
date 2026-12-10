@@ -35,6 +35,53 @@ async def test_health_reports_local_mode(make_client):
     assert await response.json() == {"status": "ok", "storage": "memory", "ai": "static", "telemetry": False}
 
 
+class FakeCosmosContext:
+    """Atrapa połączenia z Cosmos DB dla /health: ok, fail (wyjątek) albo slow (brak odpowiedzi)."""
+
+    def __init__(self, mode="ok"):
+        self.mode = mode
+
+    async def check(self, timeout_seconds: float) -> bool:
+        if self.mode == "slow":
+            return False  # CosmosContext.check sam pilnuje limitu czasu
+        return self.mode == "ok"
+
+    async def close(self):
+        pass
+
+
+@pytest.fixture
+def with_cosmos(monkeypatch):
+    def install(mode):
+        original = appmod.create_services
+
+        def fake_create_services(config):
+            services, _ = original(config)
+            return services, FakeCosmosContext(mode)
+
+        monkeypatch.setattr(appmod, "create_services", fake_create_services)
+
+    return install
+
+
+async def test_health_ok_when_database_answers(make_client, with_cosmos):
+    with_cosmos("ok")
+    client = await make_client()
+    response = await client.get("/health")
+    assert response.status == 200
+    assert (await response.json())["status"] == "ok" and (await response.json())["storage"] == "cosmos"
+
+
+@pytest.mark.parametrize("mode", ["fail", "slow"])
+async def test_health_returns_503_when_database_unavailable(make_client, with_cosmos, mode):
+    """App Service restartuje instancję, która dłużej odpowiada błędem na /health."""
+    with_cosmos(mode)
+    client = await make_client()
+    response = await client.get("/health")
+    assert response.status == 503
+    assert await response.json() == {"status": "error", "storage": "cosmos", "ai": "static", "telemetry": False}
+
+
 async def test_token_without_direct_line_secret_returns_503(make_client):
     client = await make_client()
     response = await client.post("/api/token")

@@ -96,7 +96,7 @@ async def test_cosmos_progress_roundtrip(cfg):
         await service.record_answer(user, questions[0], "TAK", False, 1234, "learn")
         stats = await service.stats(user)
         assert stats.answers == 1
-        assert await service.weak_questions(user) == [questions[0]["id"]]
+        assert (await service.review_plan(user)).question_ids == [questions[0]["id"]]
         assert await service.reset(user) == 2
         assert (await service.stats(user)).answers == 0
     finally:

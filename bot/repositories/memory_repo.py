@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from repositories.base import ProgressRepository, QuestionRepository
+from repositories.base import ProgressRepository, QuestionRepository, ReportRepository
 
 
 class JsonQuestionRepository(QuestionRepository):
@@ -58,3 +58,14 @@ class InMemoryProgressRepository(ProgressRepository):
         if self._users.pop(user_id, None) is not None:
             removed += 1
         return removed
+
+
+class InMemoryReportRepository(ReportRepository):
+    def __init__(self):
+        self._reports: List[dict] = []
+
+    async def add_report(self, report: dict) -> None:
+        self._reports.append(copy.deepcopy(report))
+
+    async def list_reports(self) -> List[dict]:
+        return [copy.deepcopy(r) for r in self._reports]

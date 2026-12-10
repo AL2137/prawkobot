@@ -31,9 +31,11 @@ from dialogs.common import (
     send_daily_goal,
     send_typing,
     user_id,
+    wants_report,
     yes_no,
     yes_no_validator,
 )
+from dialogs.report_dialog import ReportDialog
 from resources import texts_pl as T
 from services import telemetry
 from services.intent_service import CANCEL, MENU, global_command
@@ -65,7 +67,10 @@ class ExamDialog(ComponentDialog):
         self.add_dialog(TextPrompt(NEXT_PROMPT, next_validator))
         self.add_dialog(WaterfallDialog(LOOP, [self.ask_step, self.answer_step, self.after_answer_step]))
         self.add_dialog(WaterfallDialog(SUMMARY, [self.summary_step, self.summary_choice_step]))
-        self.add_dialog(WaterfallDialog(MISTAKES, [self.mistake_step, self.mistake_next_step]))
+        self.add_dialog(ReportDialog(services))
+        self.add_dialog(
+            WaterfallDialog(MISTAKES, [self.mistake_step, self.mistake_report_step, self.mistake_next_step])
+        )
         self.initial_dialog_id = LOOP
 
     async def on_continue_dialog(self, inner_dc: DialogContext) -> DialogTurnResult:
@@ -208,10 +213,20 @@ class ExamDialog(ComponentDialog):
         await send_typing(step.context)
         explanation = await self.services.ai.explain(question, None if timed_out else given)
         header = T.MISTAKE_HEADER.format(n=index + 1, total=len(state["wrong"]), points=question["points"])
-        card = builders.mistake_card(question, given, timed_out, explanation.text, explanation.source, header)
-        return await step.prompt(
-            NEXT_PROMPT, PromptOptions(prompt=card_message(card), validations={"qid": question["id"]})
+        reportable = self.services.reports is not None
+        card = builders.mistake_card(
+            question, given, timed_out, explanation.text, explanation.source, header, reportable
         )
+        return await step.prompt(
+            NEXT_PROMPT,
+            PromptOptions(prompt=card_message(card), validations={"qid": question["id"], "report": reportable}),
+        )
+
+    async def mistake_report_step(self, step: WaterfallStepContext) -> DialogTurnResult:
+        if self.services.reports is not None and wants_report(step.context, step.result):
+            qid = step.values["state"]["wrong"][step.values["state"]["mistake_index"]]
+            return await step.begin_dialog(ReportDialog.__name__, {"qid": qid, "mode": "exam"})
+        return await step.next(step.result)
 
     async def mistake_next_step(self, step: WaterfallStepContext) -> DialogTurnResult:
         state = step.values["state"]
