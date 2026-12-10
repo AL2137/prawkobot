@@ -195,7 +195,7 @@ def exam_summary_card(result, wrong_questions: Sequence[dict]) -> Attachment:
     return _card(body, actions)
 
 
-def progress_card(stats, max_score: int, threshold: int) -> Attachment:
+def progress_card(stats, max_score: int, threshold: int, daily=None) -> Attachment:
     body = [_text(T.PROGRESS_TITLE, size="Large", weight="Bolder")]
     if stats.answers == 0 and stats.exam_count == 0:
         body.append(_text(T.PROGRESS_EMPTY))
@@ -203,6 +203,10 @@ def progress_card(stats, max_score: int, threshold: int) -> Attachment:
     body.append(
         _text(T.PROGRESS_OVERALL.format(answers=stats.answers, pct=stats.pct, distinct=stats.distinct_questions))
     )
+    if daily is not None and daily.goal > 0:
+        template = T.PROGRESS_DAILY_DONE if daily.goal_met else T.PROGRESS_DAILY
+        body.append(_text(template.format(today=daily.answers_today, goal=daily.goal)))
+        body.append(_text(T.PROGRESS_STREAK.format(streak=daily.streak) if daily.streak else T.PROGRESS_STREAK_NONE))
     if stats.exam_count:
         body.append(
             _text(
@@ -227,12 +231,17 @@ def progress_card(stats, max_score: int, threshold: int) -> Attachment:
             for c in sorted(stats.categories.values(), key=lambda c: T.category_name(c.category))
         ]
         body.append({"type": "FactSet", "facts": facts})
+    actions = menu_actions()
     if stats.weakest_category:
-        body.append(_text(T.PROGRESS_WEAKEST.format(name=T.category_name(stats.weakest_category))))
+        name = T.category_name(stats.weakest_category)
+        body.append(_text(T.PROGRESS_WEAKEST.format(name=name)))
+        # Przycisk ćwiczenia zastępuje „Pomoc”, żeby karta miała najwyżej 6 przycisków (Teams).
+        practice = _submit(T.BTN_PRACTICE.format(name=name), action="learn", category=stats.weakest_category)
+        actions = [practice] + [a for a in actions if a["data"].get("action") != "help"]
     body.append(
         _text(T.PROGRESS_READY if stats.recent_exams_passed else T.PROGRESS_NOT_READY.format(threshold=threshold))
     )
-    return _card(body, menu_actions())
+    return _card(body, actions)
 
 
 def yes_no_card(text: str) -> Attachment:

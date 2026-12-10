@@ -18,6 +18,7 @@ import traceback
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 import jwt
 from aiohttp import ClientError, ClientSession, ClientTimeout, web
@@ -38,11 +39,26 @@ from services.ai_service import AiService
 from services.intent_service import IntentService
 from services.progress_service import ProgressService
 from services.question_service import QuestionService
+from services.rate_limit import RateLimiter
 
 logger = logging.getLogger("prawkobot")
 
 # Typowany klucz aplikacji aiohttp (zamiast app["services"], które daje NotAppKeyWarning).
 SERVICES_KEY = web.AppKey("services", BotServices)
+HOUR_SECONDS = 3600
+
+
+def client_ip(forwarded_for: Optional[str], remote: Optional[str]) -> str:
+    """Adres klienta do limitu żądań. Za serwerem pośredniczącym App Service prawdziwy adres jest
+    ostatnim wpisem X-Forwarded-For (wcześniejsze wpisy może dopisać sam klient), często z portem."""
+    last = (forwarded_for or "").split(",")[-1].strip()
+    if not last:
+        return remote or "unknown"
+    if last.startswith("["):  # [IPv6]:port
+        return last[1 : last.find("]")]
+    if last.count(":") == 1:  # IPv4:port
+        return last.split(":")[0]
+    return last
 
 
 def create_storage(config: DefaultConfig) -> Storage:
@@ -94,14 +110,16 @@ def create_services(config: DefaultConfig) -> tuple[BotServices, object]:
         timeout_seconds=config.AI_TIMEOUT_SECONDS,
         temperature=config.AI_TEMPERATURE,
         max_input_chars=config.AI_MAX_INPUT_CHARS,
+        call_limiter=RateLimiter(config.AI_CALLS_PER_HOUR, HOUR_SECONDS),
     )
     services = BotServices(
         questions=QuestionService(question_repo, config.EXAM),
-        progress=ProgressService(progress_repo),
+        progress=ProgressService(progress_repo, daily_goal=config.EXAM.daily_goal),
         ai=ai,
         intents=IntentService(ai),
         exam=config.EXAM,
         user_id_salt=config.USER_ID_SALT,
+        expert_limiter=RateLimiter(config.EXPERT_LIMIT_PER_HOUR, HOUR_SECONDS),
     )
     return services, cosmos_context
 
@@ -153,9 +171,20 @@ def create_app(config: DefaultConfig | None = None) -> web.Application:
             }
         )
 
-    async def token(_: Request) -> Response:
+    token_limiter = RateLimiter(config.TOKEN_LIMIT_PER_HOUR, HOUR_SECONDS)
+
+    async def token(req: Request) -> Response:
         if not config.DIRECT_LINE_SECRET:
             return json_response({"error": "Direct Line nie jest skonfigurowany"}, status=503)
+        ip = client_ip(req.headers.get("X-Forwarded-For"), req.remote)
+        if not token_limiter.hit(ip):
+            # Publiczny endpoint bez logowania: limit chroni przed masowym pobieraniem tokenów (Z-2).
+            logger.warning("Przekroczony limit /api/token dla jednego adresu IP")
+            return json_response(
+                {"error": "Za dużo żądań, spróbuj później"},
+                status=429,
+                headers={"Retry-After": str(token_limiter.retry_after(ip))},
+            )
         user_id = f"dl_{uuid.uuid4().hex}"
         try:
             async with ClientSession(timeout=ClientTimeout(total=10)) as session:

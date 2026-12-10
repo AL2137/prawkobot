@@ -16,6 +16,7 @@ known-first-party = ["bot", "cards", "config", "dialogs", "repositories", "resou
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 [tool.ruff.lint.per-file-ignores]

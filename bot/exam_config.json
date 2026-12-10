@@ -15,5 +15,6 @@
   "pass_threshold": 68,
   "time_grace_seconds": 3,
   "learn_batch_size": 10,
-  "review_batch_size": 10
+  "review_batch_size": 10,
+  "daily_goal": 20
 }

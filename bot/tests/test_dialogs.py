@@ -9,6 +9,8 @@ from botbuilder.schema import ActivityTypes
 from conftest import BotHarness, button_titles, card_qid, card_text, last_card
 
 from dialogs import exam_dialog
+from services.progress_service import ProgressService
+from services.rate_limit import RateLimiter
 
 
 async def start_exam(h: BotHarness):
@@ -383,3 +385,97 @@ async def test_welcome_sent_once_when_join_event_follows_conversation_update(har
     second = await harness.event("webchat/join")
     assert "Cześć! Jestem PrawkoBot" in card_text(first)
     assert second == []
+
+
+# --- Z-2: limit pytań do eksperta ---
+
+
+def _expert_calls(h: BotHarness) -> int:
+    return sum("Jesteś ekspertem" in call["messages"][0]["content"] for call in h.ai._client.calls)
+
+
+async def test_expert_questions_limited_per_user():
+    h = BotHarness(ai_mode="ok")
+    h.services.expert_limiter = RateLimiter(limit=1, window_seconds=3600)
+    out = await h.send("Czy mogę jechać 60 km/h w nocy w mieście?")
+    assert "wyjaśnienie AI" in card_text(out)
+    out = await h.send("A ile wolno na autostradzie?")
+    text = card_text(out)
+    assert "limit pytań do eksperta" in text and "1 na godzinę" in text
+    assert _expert_calls(h) == 1
+    assert "menu" in [b.get("action") for b in (a["data"] for a in last_card(out)["actions"])]
+
+
+async def test_expert_limit_not_applied_without_ai(harness):
+    harness.services.expert_limiter = RateLimiter(limit=1, window_seconds=3600)
+    for _ in range(2):
+        out = await harness.send("Kto ma pierwszeństwo na skrzyżowaniu równorzędnym?")
+        assert "prawej" in card_text(out)
+
+
+# --- Postępy: jednym kliknięciem do najsłabszego działu ---
+
+
+async def _answer_wrong_in(h: BotHarness, category: str, count: int = 3):
+    await h.send("nauka")
+    out = await h.send(category)
+    for _ in range(count):
+        feedback, _ = await h.answer(out, correct=False)
+        out = await h.click(feedback, action="next")
+    return await h.send("menu")
+
+
+async def test_progress_offers_practice_of_weakest_category(harness):
+    out = await _answer_wrong_in(harness, "znaki")
+    out = await harness.click(out, action="progress")
+    card = last_card(out)
+    assert "🎯 Ćwicz: Znaki drogowe" in button_titles(card)
+    assert len(card["actions"]) <= 6  # Teams pokazuje do 6 przycisków karty
+    out = await harness.click(out, action="learn", category="znaki")
+    assert "Znaki drogowe · pytanie 1" in card_text(out)
+
+
+async def test_progress_without_weak_category_has_no_practice_button(harness):
+    out = await harness.send("moje postępy")
+    assert not any(title.startswith("🎯") for title in button_titles(last_card(out)))
+
+
+@pytest.mark.parametrize("typed", ["Prędkość", "prędkość", "predkosc"])
+async def test_typed_category_name_starts_learning(typed):
+    h = BotHarness()
+    out = await h.send(typed)  # pierwsza wiadomość rozmowy
+    assert "Prędkość · pytanie 1" in card_text(out)
+    await h.send("menu")
+    out = await h.send(typed)  # z menu
+    assert "Prędkość · pytanie 1" in card_text(out)
+
+
+# --- Cel dzienny i seria dni nauki ---
+
+
+async def test_daily_goal_reached_message_and_progress_card():
+    h = BotHarness()
+    h.services.progress = ProgressService(h.progress_repo, daily_goal=2)
+    await h.send("nauka")
+    out = await h.send("znaki")
+    feedback, _ = await h.answer(out)
+    assert "Cel na dziś osiągnięty" not in card_text(feedback)
+    out = await h.click(feedback, action="next")
+    feedback, _ = await h.answer(out)
+    assert "Cel na dziś osiągnięty: 2 pytań" in card_text(feedback)
+    out = await h.click(feedback, action="next")
+    feedback, _ = await h.answer(out)
+    assert "Cel na dziś osiągnięty" not in card_text(feedback)  # gratulacje tylko raz
+    out = await h.send("menu")
+    out = await h.click(out, action="progress")
+    text = card_text(out)
+    assert "Cel na dziś osiągnięty: 3/2" in text and "Seria dni nauki z rzędu: 1" in text
+
+
+async def test_progress_card_shows_daily_goal_progress(harness):
+    await harness.send("nauka")
+    out = await harness.send("znaki")
+    feedback, _ = await harness.answer(out)
+    out = await harness.send("menu")
+    out = await harness.click(out, action="progress")
+    assert f"Cel na dziś: 1/{harness.services.exam.daily_goal} pytań" in card_text(out)

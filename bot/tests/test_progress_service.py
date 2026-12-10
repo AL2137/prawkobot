@@ -1,6 +1,8 @@
 """Historia odpowiedzi (FR-07), statystyki (FR-08), powtórka (FR-09), reset (FR-15),
 pseudonimizacja (NFR-08)."""
 
+from datetime import datetime
+
 from conftest import make_question
 
 from config import ExamConfig
@@ -125,3 +127,72 @@ async def test_weak_questions_from_repository():
     await service.record_answer("u-1", make_question("Q-1"), "NIE", False, 100, "learn")
     await service.record_answer("u-1", make_question("Q-2"), "TAK", True, 100, "learn")
     assert await service.weak_questions("u-1") == ["Q-1"]
+
+
+# --- Cel dzienny i seria dni nauki ---
+
+
+class Clock:
+    def __init__(self, iso: str):
+        self.now = datetime.fromisoformat(iso)
+
+    def __call__(self) -> datetime:
+        return self.now
+
+    def set(self, iso: str) -> None:
+        self.now = datetime.fromisoformat(iso)
+
+
+async def test_daily_goal_counts_answers_and_is_reported_once():
+    service = ProgressService(InMemoryProgressRepository(), daily_goal=2, clock=Clock("2026-12-10T10:00:00+00:00"))
+    question = make_question()
+    days = [await service.record_answer("u-1", question, "TAK", True, 100, "learn") for _ in range(3)]
+    assert [d.answers_today for d in days] == [1, 2, 3]
+    assert [d.goal_just_reached for d in days] == [False, True, False]
+    assert [d.goal_met for d in days] == [False, True, True]
+    assert days[-1].streak == 1 and days[-1].goal == 2
+
+
+async def test_streak_grows_on_consecutive_days_and_resets_after_gap():
+    clock = Clock("2026-12-10T09:00:00+00:00")
+    service = ProgressService(InMemoryProgressRepository(), clock=clock)
+    question = make_question()
+    for day in ("10", "11", "12"):
+        clock.set(f"2026-12-{day}T09:00:00+00:00")
+        daily = await service.record_answer("u-1", question, "TAK", True, 100, "learn")
+        assert daily.answers_today == 1
+    assert daily.streak == 3
+    clock.set("2026-12-14T09:00:00+00:00")  # 13 grudnia bez nauki
+    assert (await service.record_answer("u-1", question, "TAK", True, 100, "learn")).streak == 1
+
+
+async def test_day_changes_at_polish_midnight():
+    clock = Clock("2026-12-10T22:00:00+00:00")  # 23:00 w Polsce (UTC+1)
+    service = ProgressService(InMemoryProgressRepository(), clock=clock)
+    question = make_question()
+    await service.record_answer("u-1", question, "TAK", True, 100, "learn")
+    clock.set("2026-12-10T23:30:00+00:00")  # 00:30 11 grudnia w Polsce
+    daily = await service.record_answer("u-1", question, "TAK", True, 100, "learn")
+    assert (daily.answers_today, daily.streak) == (1, 2)
+
+
+async def test_daily_status_for_progress_view():
+    clock = Clock("2026-12-10T09:00:00+00:00")
+    service = ProgressService(InMemoryProgressRepository(), daily_goal=20, clock=clock)
+    empty = await service.daily("u-1")
+    assert (empty.answers_today, empty.goal, empty.streak) == (0, 20, 0)
+    await service.record_answer("u-1", make_question(), "TAK", True, 100, "learn")
+    assert (await service.daily("u-1")).answers_today == 1
+    clock.set("2026-12-11T09:00:00+00:00")  # wczoraj była nauka: seria trwa, dziś jeszcze 0
+    today = await service.daily("u-1")
+    assert (today.answers_today, today.streak) == (0, 1)
+    clock.set("2026-12-12T09:00:00+00:00")  # dzień przerwy: seria przepadła
+    assert (await service.daily("u-1")).streak == 0
+
+
+async def test_exam_answers_count_toward_daily_goal(exam_config: ExamConfig):
+    service = ProgressService(InMemoryProgressRepository(), daily_goal=2, clock=Clock("2026-12-10T09:00:00+00:00"))
+    questions = [make_question("Q-A"), make_question("Q-B")]
+    answers = {q["id"]: ExamAnswer(q["id"], "TAK", 1000) for q in questions}
+    daily = await service.record_exam("u-1", questions, answers, score_exam(questions, answers, exam_config))
+    assert (daily.answers_today, daily.goal_just_reached) == (2, True)

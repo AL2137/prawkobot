@@ -16,6 +16,7 @@ from conftest import BotHarness, all_text, last_card, make_question, suggested
 from cards import builders
 from cards.channels import ChannelProfile, adapt_activity, button_command, profile_for
 from resources import texts_pl as T
+from services.progress_service import pseudonymize
 
 CATEGORIES = [(cid, 5) for cid in T.CATEGORY_NAMES]  # 8 działów + przycisk „Menu” = 9 przycisków
 
@@ -223,3 +224,18 @@ async def test_teams_category_choice_set_starts_learning():
     out = await h.send(value={**choose, "category": "znaki"})
     question = await h.current_question(out)
     assert question["category"] == "znaki"
+
+
+async def test_facebook_progress_quick_reply_practices_weakest_category():
+    """Przycisk „Ćwicz: Pierwszeństwo przejazdu” jest w Messengerze skrócony do „Pierwszeństwo”
+    i wysłany jako tekst, który z menu uruchamia naukę tego działu."""
+    h = BotHarness(channel_id="facebook")
+    await h.join()
+    user = pseudonymize("facebook", h.user.id, h.services.user_id_salt)
+    question = make_question("Q-P", category="pierwszenstwo")
+    for _ in range(3):
+        await h.services.progress.record_answer(user, question, "NIE", False, 1000, "learn")
+    out = await h.send(T.TEXT_COMMANDS["progress"])
+    assert "Pierwszeństwo" in suggested(out)
+    out = await h.send("Pierwszeństwo")
+    assert f"{T.CATEGORY_NAMES['pierwszenstwo']} · pytanie 1" in all_text(out)

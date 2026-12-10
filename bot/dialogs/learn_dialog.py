@@ -19,13 +19,14 @@ from dialogs.common import (
     BotServices,
     answer_validator,
     card_message,
+    match_category,
     next_validator,
+    send_daily_goal,
     send_typing,
     submit_value,
     user_id,
 )
 from resources import texts_pl as T
-from services.intent_service import normalize
 from services.question_service import allowed_answers
 from services.scoring_service import normalize_answer
 
@@ -106,9 +107,10 @@ class LearnDialog(ComponentDialog):
         correct = given == question["correct"]
         elapsed_ms = int((time.time() - step.values["shown_at"]) * 1000)
         step.values["was_correct"] = correct
-        await self.services.progress.record_answer(
+        daily = await self.services.progress.record_answer(
             user_id(step.context, self.services.user_id_salt), question, given, correct, elapsed_ms, self.MODE
         )
+        await send_daily_goal(step.context, daily)
         await send_typing(step.context)
         explanation = await self.services.ai.explain(question, given)
         return await step.prompt(
@@ -176,13 +178,7 @@ class LearnDialog(ComponentDialog):
         value = submit_value(prompt_context.context)
         chosen = value.get("category")
         if not chosen and prompt_context.recognized.succeeded:
-            typed = normalize(prompt_context.recognized.value)
-            for category in categories:
-                if typed in (normalize(category), normalize(T.category_name(category))) or (
-                    len(typed) >= 4 and normalize(T.category_name(category)).startswith(typed)
-                ):
-                    chosen = category
-                    break
+            chosen = match_category(prompt_context.recognized.value, categories)
         if chosen in categories:
             prompt_context.recognized.value = chosen
             return True

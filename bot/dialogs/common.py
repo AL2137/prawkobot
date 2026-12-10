@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Iterable, Optional
 
 from botbuilder.core import MessageFactory, TurnContext
 from botbuilder.dialogs.prompts import PromptValidatorContext
@@ -13,8 +13,9 @@ from config import ExamConfig
 from resources import texts_pl as T
 from services.ai_service import AiService
 from services.intent_service import CANCEL, MENU, IntentService, global_command, normalize
-from services.progress_service import ProgressService, pseudonymize
+from services.progress_service import DailyProgress, ProgressService, pseudonymize
 from services.question_service import QuestionService
+from services.rate_limit import RateLimiter
 from services.scoring_service import normalize_answer
 
 # Identyfikatory promptów współdzielone przez dialogi.
@@ -36,12 +37,27 @@ class BotServices:
     intents: IntentService
     exam: ExamConfig
     user_id_salt: str
+    # Limit pytań do eksperta na użytkownika (Z-2); None = bez limitu.
+    expert_limiter: Optional[RateLimiter] = None
 
 
 def submit_value(context: TurnContext) -> dict:
     """Dane z przycisku Adaptive Card (Action.Submit) albo pusty słownik dla zwykłego tekstu."""
     value = context.activity.value
     return value if isinstance(value, dict) else {}
+
+
+def match_category(text: Optional[str], categories: Iterable[str]) -> Optional[str]:
+    """Dział wpisany tekstem: identyfikator, pełna nazwa albo jej początek (min. 4 znaki, np.
+    „Pierwszeństwo” ze skróconej szybkiej odpowiedzi Messengera). Wielkość liter i ogonki bez znaczenia."""
+    typed = normalize(text)
+    if not typed:
+        return None
+    for category in categories:
+        name = normalize(T.category_name(category))
+        if typed in (normalize(category), name) or (len(typed) >= 4 and name.startswith(typed)):
+            return category
+    return None
 
 
 def user_id(context: TurnContext, salt: str) -> str:
@@ -52,6 +68,12 @@ def user_id(context: TurnContext, salt: str) -> str:
 async def send_typing(context: TurnContext) -> None:
     """Wskaźnik pisania przed dłuższym wywołaniem AI (NFR-02)."""
     await context.send_activity(Activity(type=ActivityTypes.typing))
+
+
+async def send_daily_goal(context: TurnContext, daily: DailyProgress) -> None:
+    """Gratulacje po osiągnięciu celu dziennego (tylko przy odpowiedzi, która go przekroczyła)."""
+    if daily.goal_just_reached:
+        await context.send_activity(T.DAILY_GOAL_REACHED.format(goal=daily.goal, streak=daily.streak))
 
 
 def card_message(attachment) -> Activity:

@@ -159,6 +159,12 @@ PROGRESS_NO_EXAMS = "Nie masz jeszcze żadnego egzaminu próbnego."
 PROGRESS_CATEGORY_HEADER = "Wyniki w działach"
 PROGRESS_CATEGORY_ROW = "{pct}% ({correct}/{answers})"
 PROGRESS_WEAKEST = "Najsłabszy dział: {name}. Warto go powtórzyć."
+PROGRESS_DAILY = "🎯 Cel na dziś: {today}/{goal} pytań."
+PROGRESS_DAILY_DONE = "🎯 Cel na dziś osiągnięty: {today}/{goal} pytań ✅"
+PROGRESS_STREAK = "🔥 Seria dni nauki z rzędu: {streak}."
+PROGRESS_STREAK_NONE = "Odpowiedz dziś choć na jedno pytanie, żeby zacząć serię dni nauki."
+DAILY_GOAL_REACHED = "🎯 Cel na dziś osiągnięty: {goal} pytań! 🔥 Seria dni nauki z rzędu: {streak}."
+BTN_PRACTICE = "🎯 Ćwicz: {name}"
 PROGRESS_READY = "Ostatnie egzaminy próbne są zdane. To dobry znak przed egzaminem w WORD! 💪"
 PROGRESS_NOT_READY = (
     "Przed egzaminem w WORD celuj w wynik co najmniej {threshold} pkt w kilku egzaminach próbnych z rzędu."
@@ -185,6 +191,10 @@ EXPERT_NO_AI_NOTHING = (
     "Spróbuj inaczej sformułować pytanie albo wróć do nauki."
 )
 EXPERT_TOO_LONG = "Pytanie jest za długie. Skróć je do {limit} znaków."
+EXPERT_RATE_LIMITED = (
+    "Wykorzystano limit pytań do eksperta ({limit} na godzinę). Spróbuj ponownie za {minutes} min, "
+    "a w międzyczasie poćwicz w nauce tematycznej."
+)
 EXPERT_DISCLAIMER = "Odpowiedź AI ma charakter edukacyjny. W razie wątpliwości sprawdź aktualny tekst ustawy."
 BTN_ASK_AGAIN = "Zadaj kolejne pytanie"
 

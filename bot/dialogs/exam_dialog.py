@@ -28,6 +28,7 @@ from dialogs.common import (
     answer_validator,
     card_message,
     next_validator,
+    send_daily_goal,
     send_typing,
     user_id,
     yes_no,
@@ -160,9 +161,10 @@ class ExamDialog(ComponentDialog):
             for qid, a in state["answers"].items()
         }
         result = score_exam(questions, answers, self.services.exam)
-        await self.services.progress.record_exam(
+        daily = await self.services.progress.record_exam(
             user_id(step.context, self.services.user_id_salt), questions, answers, result
         )
+        await send_daily_goal(step.context, daily)
         telemetry.track_event(
             "ExamFinished",
             {

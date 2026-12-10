@@ -42,3 +42,14 @@ def test_local_mode_without_azure_settings():
 def test_azure_bot_identity_is_kept(monkeypatch):
     cfg = DefaultConfig(APP_ID="11111111-1111-1111-1111-111111111111", APP_TYPE="UserAssignedMSI")
     assert cfg.APP_TYPE == "UserAssignedMSI"
+
+
+def test_daily_goal_from_config_file_with_default(exam_config):
+    assert exam_config.daily_goal == 20
+    data = {
+        "basic": {"count": 1, "points_distribution": {"3": 1}, "answer_seconds": 10},
+        "specialist": {"count": 1, "points_distribution": {"1": 1}, "answer_seconds": 30},
+        "pass_threshold": 1,
+    }
+    assert ExamConfig.from_dict(data).daily_goal == 20
+    assert ExamConfig.from_dict({**data, "daily_goal": 5}).daily_goal == 5

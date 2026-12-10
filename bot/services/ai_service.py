@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import List, Optional, Sequence
 
 from services import telemetry
+from services.rate_limit import RateLimiter
 
 logger = logging.getLogger(__name__)
 
@@ -84,6 +85,7 @@ class AiService:
         max_input_chars: int = 500,
         client=None,
         cache_size: int = 512,
+        call_limiter: Optional[RateLimiter] = None,
     ):
         self._deployment = deployment
         self._timeout = timeout_seconds
@@ -92,6 +94,8 @@ class AiService:
         self._cache: "OrderedDict[str, str]" = OrderedDict()
         self._cache_size = cache_size
         self._client = client
+        # Globalny limit wywołań modelu (Z-2): po jego wyczerpaniu bot działa jak bez AI (NFR-17).
+        self._call_limiter = call_limiter
         if self._client is None and endpoint:
             self._client = self._create_client(endpoint, api_key, api_version)
 
@@ -121,6 +125,10 @@ class AiService:
     async def _complete(self, operation: str, system: str, user: str, max_tokens: int) -> Optional[str]:
         """Jedno wywołanie modelu z limitem czasu. Zwraca None przy błędzie lub przekroczeniu czasu."""
         if not self._client:
+            return None
+        if self._call_limiter is not None and not self._call_limiter.hit("azure-openai"):
+            logger.warning("Azure OpenAI: wyczerpany limit wywołań na godzinę, odpowiedź bez AI w %s", operation)
+            telemetry.track_event("OpenAICall", {"operation": operation, "outcome": "limited", "durationMs": 0})
             return None
         started = time.perf_counter()
         outcome = "ok"

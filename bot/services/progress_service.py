@@ -1,16 +1,24 @@
-"""Historia odpowiedzi, statystyki (FR-07, FR-08) i dobór słabych stron (FR-09)."""
+"""Historia odpowiedzi, statystyki (FR-07, FR-08), dobór słabych stron (FR-09),
+cel dzienny i seria dni nauki."""
 
 from __future__ import annotations
 
 import hashlib
+import logging
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from datetime import date, datetime, timedelta, timezone, tzinfo
+from typing import Callable, Dict, List, Optional
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from repositories.base import ProgressRepository
 from services.scoring_service import ExamAnswer, ExamResult
+
+logger = logging.getLogger(__name__)
+
+# Dzień nauki liczy się według czasu polskiego (północ w Polsce, nie UTC).
+DEFAULT_TIMEZONE = "Europe/Warsaw"
 
 
 def utc_now_iso() -> str:
@@ -58,6 +66,29 @@ class ProgressStats:
             return None
         weakest = min(candidates, key=lambda c: (c.pct, -c.answers))
         return weakest.category if weakest.pct < 100 else None
+
+
+@dataclass(frozen=True)
+class DailyProgress:
+    """Postęp dnia: odpowiedzi dziś, cel dzienny i seria kolejnych dni z co najmniej jedną odpowiedzią."""
+
+    answers_today: int
+    goal: int
+    streak: int
+    goal_just_reached: bool = False
+
+    @property
+    def goal_met(self) -> bool:
+        return self.goal > 0 and self.answers_today >= self.goal
+
+
+def _load_timezone(name: str) -> tzinfo:
+    try:
+        return ZoneInfo(name)
+    except ZoneInfoNotFoundError:
+        # Windows bez pakietu tzdata: lepiej liczyć dni w UTC niż nie działać.
+        logger.warning("Brak strefy czasowej %s (zainstaluj tzdata), dni nauki liczę w UTC", name)
+        return timezone.utc
 
 
 def compute_stats(attempts: List[dict], recent_exams: int = 3) -> ProgressStats:
@@ -112,8 +143,20 @@ def select_weak_questions(attempts: List[dict], limit: int = 10) -> List[str]:
 
 
 class ProgressService:
-    def __init__(self, repository: ProgressRepository):
+    def __init__(
+        self,
+        repository: ProgressRepository,
+        daily_goal: int = 20,
+        timezone_name: str = DEFAULT_TIMEZONE,
+        clock: Optional[Callable[[], datetime]] = None,
+    ):
         self._repository = repository
+        self._daily_goal = daily_goal
+        self._tz = _load_timezone(timezone_name)
+        self._clock = clock or (lambda: datetime.now(timezone.utc))
+
+    def _today(self) -> date:
+        return self._clock().astimezone(self._tz).date()
 
     @staticmethod
     def answer_attempt(
@@ -134,11 +177,10 @@ class ProgressService:
 
     async def record_answer(
         self, user_id: str, question: dict, given: Optional[str], correct: bool, time_ms: int, mode: str
-    ) -> dict:
+    ) -> DailyProgress:
         attempt = self.answer_attempt(user_id, question, given, correct, time_ms, mode)
         await self._repository.add_attempts([attempt])
-        await self._touch_user(user_id, answers=1)
-        return attempt
+        return await self._touch_user(user_id, answers=1)
 
     async def record_exam(
         self,
@@ -146,7 +188,7 @@ class ProgressService:
         questions: List[dict],
         answers: Dict[str, ExamAnswer],
         result: ExamResult,
-    ) -> dict:
+    ) -> DailyProgress:
         """Zapisuje wszystkie odpowiedzi z egzaminu i jego wynik. Wywoływane dopiero po
         ukończeniu egzaminu, więc przerwany egzamin nie zostawia wyniku (UC2, scenariusz 4b)."""
         documents = []
@@ -176,8 +218,7 @@ class ProgressService:
         }
         documents.append(exam)
         await self._repository.add_attempts(documents)
-        await self._touch_user(user_id, answers=len(questions), exams=1)
-        return exam
+        return await self._touch_user(user_id, answers=len(questions), exams=1)
 
     async def stats(self, user_id: str) -> ProgressStats:
         return compute_stats(await self._repository.list_attempts(user_id))
@@ -185,10 +226,22 @@ class ProgressService:
     async def weak_questions(self, user_id: str, limit: int = 10) -> List[str]:
         return select_weak_questions(await self._repository.list_attempts(user_id, "answer"), limit)
 
+    async def daily(self, user_id: str) -> DailyProgress:
+        """Cel dzienny i seria do karty postępów. Seria trwa, jeśli ostatnia nauka była dziś albo wczoraj."""
+        user = await self._repository.get_user(user_id) or {}
+        today = self._today()
+        last_day = user.get("dayDate")
+        streak = int(user.get("streak", 0))
+        if last_day == today.isoformat():
+            return DailyProgress(int(user.get("dayAnswers", 0)), self._daily_goal, streak)
+        if last_day == (today - timedelta(days=1)).isoformat():
+            return DailyProgress(0, self._daily_goal, streak)
+        return DailyProgress(0, self._daily_goal, 0)
+
     async def reset(self, user_id: str) -> int:
         return await self._repository.delete_user_data(user_id)
 
-    async def _touch_user(self, user_id: str, answers: int = 0, exams: int = 0) -> None:
+    async def _touch_user(self, user_id: str, answers: int = 0, exams: int = 0) -> DailyProgress:
         now = utc_now_iso()
         user = await self._repository.get_user(user_id) or {
             "userId": user_id,
@@ -199,4 +252,20 @@ class ProgressService:
         user["totalAnswers"] = int(user.get("totalAnswers", 0)) + answers
         user["totalExams"] = int(user.get("totalExams", 0)) + exams
         user["lastActiveAt"] = now
+        daily = self._advance_day(user, answers)
         await self._repository.upsert_user(user)
+        return daily
+
+    def _advance_day(self, user: dict, answers: int) -> DailyProgress:
+        """Aktualizuje w profilu licznik dzisiejszych odpowiedzi i serię dni (bez dodatkowych zapytań do bazy)."""
+        today = self._today().isoformat()
+        last_day = user.get("dayDate")
+        before = int(user.get("dayAnswers", 0)) if last_day == today else 0
+        if last_day != today:
+            yesterday = (self._today() - timedelta(days=1)).isoformat()
+            user["streak"] = int(user.get("streak", 0)) + 1 if last_day == yesterday else 1
+            user["dayDate"] = today
+        after = before + answers
+        user["dayAnswers"] = after
+        goal = self._daily_goal
+        return DailyProgress(after, goal, int(user["streak"]), goal_just_reached=goal > 0 and before < goal <= after)

@@ -18,7 +18,7 @@ from botbuilder.dialogs import (
 from botbuilder.dialogs.prompts import PromptOptions, TextPrompt
 
 from cards import builders
-from dialogs.common import BotServices, card_message, submit_value, user_id
+from dialogs.common import BotServices, card_message, match_category, submit_value, user_id
 from dialogs.exam_dialog import ExamDialog
 from dialogs.expert_dialog import ExpertDialog
 from dialogs.learn_dialog import LearnDialog
@@ -99,7 +99,8 @@ class MainDialog(ComponentDialog):
         value = submit_value(step.context)
 
         if intent == intents.LEARN:
-            return await step.begin_dialog(LearnDialog.__name__, {"category": value.get("category")})
+            category = value.get("category") or await self._typed_category(text)
+            return await step.begin_dialog(LearnDialog.__name__, {"category": category})
         if intent == intents.EXAM:
             return await step.begin_dialog(ExamDialog.__name__)
         if intent == intents.REVIEW:
@@ -111,10 +112,12 @@ class MainDialog(ComponentDialog):
             is_free_text = not value and intents.rule_intent(text) != intents.EXPERT
             return await step.begin_dialog(ExpertDialog.__name__, {"question": text if is_free_text else None})
         if intent == intents.PROGRESS:
-            stats = await self.services.progress.stats(user_id(step.context, self.services.user_id_salt))
+            uid = user_id(step.context, self.services.user_id_salt)
+            stats = await self.services.progress.stats(uid)
+            daily = await self.services.progress.daily(uid)
             cfg = self.services.exam
             await step.context.send_activity(
-                card_message(builders.progress_card(stats, cfg.max_score, cfg.pass_threshold))
+                card_message(builders.progress_card(stats, cfg.max_score, cfg.pass_threshold, daily))
             )
             return await step.replace_dialog(LOOP, {"menu_shown": True})
         if intent == intents.HELP:
@@ -131,6 +134,12 @@ class MainDialog(ComponentDialog):
 
     async def _recognize(self, step: WaterfallStepContext, text: str) -> str:
         value = submit_value(step.context)
-        if value.get("category"):
+        if value.get("category") or await self._typed_category(text):
             return intents.LEARN
         return await self.services.intents.recognize(text)
+
+    async def _typed_category(self, text: str):
+        """Nazwa działu wpisana w menu (albo wysłana szybką odpowiedzią z karty postępów) od razu
+        uruchamia naukę tego działu."""
+        categories = [category for category, _ in await self.services.questions.categories()]
+        return match_category(text, categories)

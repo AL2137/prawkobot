@@ -143,3 +143,47 @@ async def test_demo_page_is_served(make_client):
     assert response.status == 200
     html = await response.text()
     assert "api/token" in html and "botframework-webchat" in html and "webchat/join" in html
+
+
+@pytest.mark.parametrize(
+    ("forwarded", "remote", "expected"),
+    [
+        ("203.0.113.5:50000", "10.0.0.1", "203.0.113.5"),
+        ("[2001:db8::1]:443", "10.0.0.1", "2001:db8::1"),
+        ("2001:db8::1", "10.0.0.1", "2001:db8::1"),
+        # Klient może dopisać własne wpisy na początku; ostatni dodaje serwer pośredniczący App Service.
+        ("1.2.3.4, 203.0.113.5:50000", "10.0.0.1", "203.0.113.5"),
+        (None, "127.0.0.1", "127.0.0.1"),
+        ("", None, "unknown"),
+    ],
+)
+def test_client_ip(forwarded, remote, expected):
+    assert appmod.client_ip(forwarded, remote) == expected
+
+
+async def test_token_is_rate_limited_per_client_ip(make_client):
+    """Z-2: /api/token jest publiczny, więc jeden adres IP może pobrać ograniczoną liczbę tokenów."""
+
+    async def generate(_):
+        return web.json_response({"token": "T", "expires_in": 3600})
+
+    fake = web.Application()
+    fake.router.add_post("/v3/directline/tokens/generate", generate)
+    fake_server = TestServer(fake)
+    await fake_server.start_server()
+    try:
+        client = await make_client(
+            DIRECT_LINE_SECRET="SEKRET",
+            DIRECT_LINE_ENDPOINT=str(fake_server.make_url("")),
+            TOKEN_LIMIT_PER_HOUR=2,
+        )
+        first_ip = {"X-Forwarded-For": "203.0.113.5:50000"}
+        statuses = [(await client.post("/api/token", headers=first_ip)).status for _ in range(2)]
+        limited = await client.post("/api/token", headers={"X-Forwarded-For": "9.9.9.9, 203.0.113.5:50001"})
+        other_ip = await client.post("/api/token", headers={"X-Forwarded-For": "198.51.100.7:40000"})
+    finally:
+        await fake_server.close()
+    assert statuses == [200, 200]
+    assert limited.status == 429 and int(limited.headers["Retry-After"]) > 0
+    assert "error" in await limited.json()
+    assert other_ip.status == 200

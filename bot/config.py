@@ -45,6 +45,7 @@ class ExamConfig:
     time_grace_seconds: int = 3
     learn_batch_size: int = 10
     review_batch_size: int = 10
+    daily_goal: int = 20
 
     @property
     def total_questions(self) -> int:
@@ -81,6 +82,7 @@ class ExamConfig:
             time_grace_seconds=int(data.get("time_grace_seconds", 3)),
             learn_batch_size=int(data.get("learn_batch_size", 10)),
             review_batch_size=int(data.get("review_batch_size", 10)),
+            daily_goal=int(data.get("daily_goal", 20)),
         )
 
     @staticmethod
@@ -116,6 +118,11 @@ class DefaultConfig:
     AI_TIMEOUT_SECONDS: float = float(_env("AI_TIMEOUT_SECONDS", "8"))
     AI_TEMPERATURE: float = float(_env("AI_TEMPERATURE", "0.2"))
     AI_MAX_INPUT_CHARS: int = int(_env("AI_MAX_INPUT_CHARS", "500"))
+
+    # Limity żądań na godzinę (Z-2); 0 wyłącza limit. Liczone w pamięci jednej instancji.
+    EXPERT_LIMIT_PER_HOUR: int = int(_env("EXPERT_LIMIT_PER_HOUR", "20"))
+    AI_CALLS_PER_HOUR: int = int(_env("AI_CALLS_PER_HOUR", "300"))
+    TOKEN_LIMIT_PER_HOUR: int = int(_env("TOKEN_LIMIT_PER_HOUR", "30"))
 
     DIRECT_LINE_SECRET: str = _env("DIRECT_LINE_SECRET")
     DIRECT_LINE_ENDPOINT: str = _env("DIRECT_LINE_ENDPOINT", "https://europe.directline.botframework.com")
