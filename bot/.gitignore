@@ -1,0 +1,14 @@
+.env
+# Kopie i warianty .env (np. .env.bak z deploy.ps1 -WriteEnv, .env.azure z dokumentu 07) zawierają klucze.
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env.bak
+.coverage
+htmlcov/
+deploy/app.zip

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PrawkoBot · nauka do egzaminu na prawo jazdy</title>
+    <meta name="description" content="Demo chatbota PrawkoBot (Azure AI Bot Service, Web Chat)" />
+    <style>
+      :root {
+        --bg: #f4f6fb;
+        --panel: #ffffff;
+        --text: #1d2433;
+        --muted: #5b6475;
+        --accent: #0b5cad;
+        --border: #dde3ee;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        padding: 14px 20px;
+        background: var(--accent);
+        color: #fff;
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header h1 { font-size: 1.25rem; margin: 0; }
+      header p { margin: 0; opacity: 0.9; font-size: 0.9rem; }
+      main {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        padding: 16px;
+        min-height: 0;
+      }
+      #chat {
+        width: 100%;
+        max-width: 760px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      #webchat { flex: 1; min-height: 0; }
+      #status {
+        padding: 24px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      #status.error { color: #a4262c; }
+      footer {
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--muted);
+        padding: 0 16px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🚗 PrawkoBot</h1>
+      <p>Nauka do egzaminu teoretycznego na prawo jazdy kat. B</p>
+    </header>
+    <main>
+      <section id="chat" aria-label="Okno rozmowy z PrawkoBot">
+        <div id="status" role="status">Łączę z botem…</div>
+        <div id="webchat" hidden></div>
+      </section>
+    </main>
+    <footer>
+      Projekt studencki: Azure AI Bot Service, App Service, Azure OpenAI, Cosmos DB. Odpowiedzi AI mają
+      charakter edukacyjny.
+    </footer>
+
+    <!-- Web Chat 4.19.1 z oficjalnego CDN Microsoft; zapasowo z unpkg. -->
+    <script src="https://cdn.botframework.com/botframework-webchat/4.19.1/webchat.js"></script>
+    <script>
+      window.WebChat ||
+        document.write('<script src="https://unpkg.com/botframework-webchat@4.19.1/dist/webchat.js"><\/script>');
+    </script>
+    <script>
+      (async function () {
+        const status = document.getElementById("status");
+        const container = document.getElementById("webchat");
+
+        function showError(message) {
+          status.textContent = message;
+          status.className = "error";
+          status.hidden = false;
+          container.hidden = true;
+        }
+
+        if (!window.WebChat) {
+          showError("Nie udało się wczytać biblioteki Web Chat. Sprawdź połączenie z internetem.");
+          return;
+        }
+
+        // Sekret Direct Line zostaje na serwerze: strona dostaje tylko krótkotrwały token (rozdz. 6).
+        let session;
+        try {
+          const response = await fetch("api/token", { method: "POST" });
+          if (response.status === 503) {
+            showError(
+              "Kanał Direct Line nie jest skonfigurowany (brak DIRECT_LINE_SECRET). " +
+                "Lokalnie użyj Bot Framework Emulator, a w Azure uruchom skrypt wdrożenia."
+            );
+            return;
+          }
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          session = await response.json();
+        } catch (error) {
+          showError("Nie udało się połączyć z botem (" + error.message + "). Odśwież stronę za chwilę.");
+          return;
+        }
+
+        // Po połączeniu wysyłamy zdarzenie webchat/join, na które bot odpowiada powitaniem.
+        const store = window.WebChat.createStore({}, ({ dispatch }) => (next) => (action) => {
+          if (action.type === "DIRECT_LINE/CONNECT_FULFILLED") {
+            dispatch({ type: "WEB_CHAT/SEND_EVENT", payload: { name: "webchat/join", value: { locale: "pl-PL" } } });
+          }
+          return next(action);
+        });
+
+        const styleOptions = {
+          accent: "#0b5cad",
+          botAvatarInitials: "PB",
+          userAvatarInitials: "Ty",
+          bubbleBorderRadius: 10,
+          bubbleFromUserBorderRadius: 10,
+          bubbleFromUserBackground: "#e6f0fb",
+          hideUploadButton: true,
+          adaptiveCardsParserMaxVersion: "1.3",
+        };
+
+        status.hidden = true;
+        container.hidden = false;
+        window.WebChat.renderWebChat(
+          {
+            directLine: window.WebChat.createDirectLine({ token: session.token, domain: session.domain }),
+            userID: session.userId,
+            username: "Kursant",
+            locale: "pl-PL",
+            store,
+            styleOptions,
+          },
+          container
+        );
+        container.querySelector("[data-id='webchat-sendbox-input']")?.focus();
+      })();
+    </script>
+  </body>
+</html>

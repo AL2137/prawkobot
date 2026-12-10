@@ -1,0 +1,145 @@
+"""Endpointy HTTP aplikacji: /health (NFR-03), /api/token (Web Chat, rozdz. 6),
+/api/messages z uwierzytelnianiem Bot Connector (NFR-06) i strona demo."""
+
+import json
+import socket
+import warnings
+
+import pytest
+from aiohttp import web
+from aiohttp.test_utils import TestClient, TestServer
+
+import app as appmod
+from config import DefaultConfig
+
+
+@pytest.fixture
+async def make_client():
+    clients = []
+
+    async def factory(**overrides):
+        client = TestClient(TestServer(appmod.create_app(DefaultConfig(**overrides))))
+        await client.start_server()
+        clients.append(client)
+        return client
+
+    yield factory
+    for client in clients:
+        await client.close()
+
+
+async def test_health_reports_local_mode(make_client):
+    client = await make_client()
+    response = await client.get("/health")
+    assert response.status == 200
+    assert await response.json() == {"status": "ok", "storage": "memory", "ai": "static", "telemetry": False}
+
+
+async def test_token_without_direct_line_secret_returns_503(make_client):
+    client = await make_client()
+    response = await client.post("/api/token")
+    assert response.status == 503
+
+
+async def test_token_exchanges_secret_server_side(make_client):
+    """Atrapa usługi Direct Line: sekret idzie tylko w nagłówku serwer–serwer, przeglądarka dostaje token."""
+    seen = {}
+
+    async def generate(request: web.Request):
+        seen["auth"] = request.headers.get("Authorization")
+        seen["body"] = await request.json()
+        return web.json_response({"token": "TOKEN-123", "expires_in": 3600, "conversationId": "c1"})
+
+    fake = web.Application()
+    fake.router.add_post("/v3/directline/tokens/generate", generate)
+    fake_server = TestServer(fake)
+    await fake_server.start_server()
+    try:
+        client = await make_client(DIRECT_LINE_SECRET="SEKRET", DIRECT_LINE_ENDPOINT=str(fake_server.make_url("")))
+        response = await client.post("/api/token")
+        data = await response.json()
+        expected_domain = str(fake_server.make_url("")).rstrip("/") + "/v3/directline"
+    finally:
+        await fake_server.close()
+    assert response.status == 200
+    assert data["token"] == "TOKEN-123" and data["expiresIn"] == 3600
+    assert data["userId"].startswith("dl_")
+    assert data["domain"] == expected_domain
+    assert "SEKRET" not in json.dumps(data)
+    assert seen["auth"] == "Bearer SEKRET" and seen["body"] == {"user": {"id": data["userId"]}}
+
+
+async def test_token_upstream_error_returns_502(make_client):
+    async def generate(_):
+        return web.json_response({"error": "forbidden"}, status=403)
+
+    fake = web.Application()
+    fake.router.add_post("/v3/directline/tokens/generate", generate)
+    fake_server = TestServer(fake)
+    await fake_server.start_server()
+    try:
+        client = await make_client(DIRECT_LINE_SECRET="ZLY", DIRECT_LINE_ENDPOINT=str(fake_server.make_url("")))
+        response = await client.post("/api/token")
+    finally:
+        await fake_server.close()
+    assert response.status == 502
+
+
+async def test_token_unreachable_direct_line_returns_502(make_client):
+    """Brak połączenia z Direct Line (sieć, DNS, limit czasu) to błąd usługi zewnętrznej (502), a nie 500."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        free_port = probe.getsockname()[1]
+    client = await make_client(DIRECT_LINE_SECRET="SEKRET", DIRECT_LINE_ENDPOINT=f"http://127.0.0.1:{free_port}")
+    response = await client.post("/api/token")
+    assert response.status == 502
+    assert "SEKRET" not in await response.text()
+
+
+def test_create_app_uses_typed_app_keys():
+    """Klucze aplikacji aiohttp jako web.AppKey (bez NotAppKeyWarning przy starcie)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", web.NotAppKeyWarning)
+        application = appmod.create_app(DefaultConfig())
+    assert application[appmod.SERVICES_KEY].exam.total_questions == 32
+
+
+def _activity():
+    return {
+        "type": "message",
+        "id": "1",
+        "text": "pomoc",
+        "channelId": "webchat",
+        "serviceUrl": "https://webchat.botframework.com/",
+        "from": {"id": "user1"},
+        "recipient": {"id": "bot"},
+        "conversation": {"id": "conv1"},
+    }
+
+
+async def test_messages_require_bot_connector_token_when_app_id_set(make_client):
+    client = await make_client(
+        APP_ID="11111111-1111-1111-1111-111111111111",
+        APP_TYPE="UserAssignedMSI",
+        APP_TENANTID="22222222-2222-2222-2222-222222222222",
+    )
+    response = await client.post("/api/messages", json=_activity())
+    assert response.status == 401
+    response = await client.post(
+        "/api/messages", json=_activity(), headers={"Authorization": "Bearer nieprawidlowy.token.jwt"}
+    )
+    assert response.status == 401
+
+
+async def test_messages_rejects_non_json(make_client):
+    client = await make_client()
+    response = await client.post("/api/messages", data="to nie json", headers={"Content-Type": "text/plain"})
+    assert response.status == 415
+
+
+async def test_demo_page_is_served(make_client):
+    client = await make_client()
+    response = await client.get("/")
+    assert response.status == 200
+    html = await response.text()
+    assert "api/token" in html and "botframework-webchat" in html and "webchat/join" in html

@@ -1,0 +1,24 @@
+# Sekrety: pliki .env z kluczami Azure nigdy nie trafiają do repozytorium (NFR-05).
+.env
+.env.*
+!.env.example
+
+# Kopia kodu w ZIP (dawny sposób przekazywania projektu) i paczki wdrożeniowe
+*.zip
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Edytory i system
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

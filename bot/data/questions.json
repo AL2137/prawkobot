@@ -1,0 +1,1020 @@
+[
+  {
+    "id": "Q-0001",
+    "category": "predkosc",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy w obszarze zabudowanym w godzinach 23:00–5:00 dopuszczalna prędkość samochodu osobowego wynosi 60 km/h?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 20 ust. 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Od 1 czerwca 2021 r. w obszarze zabudowanym obowiązuje limit 50 km/h przez całą dobę. Nocny limit 60 km/h został zniesiony.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0002",
+    "category": "pierwszenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy zbliżając się do przejścia dla pieszych, masz obowiązek ustąpić pierwszeństwa pieszemu, który dopiero wchodzi na przejście?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 26 ust. 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Kierujący musi ustąpić pierwszeństwa pieszemu znajdującemu się na przejściu oraz wchodzącemu na nie. Zbliżając się do przejścia, trzeba zachować szczególną ostrożność.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0003",
+    "category": "manewry",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy wolno Ci wyprzedzać pojazd bezpośrednio przed przejściem dla pieszych, na którym ruch nie jest kierowany?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 26 ust. 3 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Wyprzedzanie pojazdu na przejściu dla pieszych i bezpośrednio przed nim jest zabronione, z wyjątkiem przejścia, na którym ruch jest kierowany.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0004",
+    "category": "bezpieczenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy możesz prowadzić samochód, jeśli stężenie alkoholu w Twoim wydychanym powietrzu wynosi 0,2 mg/dm³?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 45 ust. 1 pkt 1 ustawy Prawo o ruchu drogowym; art. 46 ustawy o wychowaniu w trzeźwości",
+    "staticExplanation": "Stężenie od 0,1 do 0,25 mg/dm³ w wydychanym powietrzu to stan po użyciu alkoholu. Kierowanie pojazdem w tym stanie jest zabronione.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0005",
+    "category": "bezpieczenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy podczas jazdy możesz rozmawiać przez telefon, trzymając go w ręku?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 45 ust. 2 pkt 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Kierującemu nie wolno korzystać podczas jazdy z telefonu wymagającego trzymania słuchawki lub mikrofonu w ręku. Dozwolony jest zestaw głośnomówiący.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0006",
+    "category": "bezpieczenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy pasażer jadący na tylnym siedzeniu samochodu osobowego ma obowiązek zapiąć pas bezpieczeństwa?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 39 ust. 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Obowiązek korzystania z pasów bezpieczeństwa dotyczy kierującego i wszystkich pasażerów, także na tylnych siedzeniach.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0007",
+    "category": "pierwszenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy na skrzyżowaniu równorzędnym masz obowiązek ustąpić pierwszeństwa pojazdowi nadjeżdżającemu z prawej strony?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 25 ust. 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Na skrzyżowaniu równorzędnym obowiązuje reguła prawej ręki: ustępujesz pojazdowi nadjeżdżającemu z prawej strony.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0008",
+    "category": "znaki",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy znak B-20 „stop” nakazuje zatrzymać pojazd przed skrzyżowaniem nawet wtedy, gdy na drodze z pierwszeństwem nic nie nadjeżdża?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak B-20)",
+    "staticExplanation": "Znak B-20 oznacza obowiązek zatrzymania pojazdu i ustąpienia pierwszeństwa. Zatrzymanie jest obowiązkowe zawsze, niezależnie od ruchu na drodze poprzecznej.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0009",
+    "category": "pierwszenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy polecenia policjanta kierującego ruchem mają pierwszeństwo przed sygnałami sygnalizatora świetlnego?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 5 ust. 2 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Polecenia i sygnały osoby kierującej ruchem mają pierwszeństwo przed sygnałami świetlnymi i znakami drogowymi.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0010",
+    "category": "oswietlenie",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy w dzień, przy normalnej przejrzystości powietrza, możesz jechać bez świateł mijania, jeśli masz włączone światła do jazdy dziennej?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 51 ust. 2 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "W okresie dobrej widoczności w dzień zamiast świateł mijania można używać świateł do jazdy dziennej.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0011",
+    "category": "manewry",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy wolno wyprzedzać pojazd silnikowy na przejeździe kolejowym?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 24 ust. 7 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Wyprzedzanie pojazdu silnikowego na przejazdach kolejowych i tramwajowych oraz bezpośrednio przed nimi jest zabronione.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0012",
+    "category": "pierwsza_pomoc",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy po zabezpieczeniu miejsca wypadku z rannymi masz obowiązek wezwać pogotowie ratunkowe?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 44 ust. 2 pkt 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Uczestnik wypadku, w którym jest ranny lub zabity, musi udzielić niezbędnej pomocy ofiarom oraz wezwać pogotowie i Policję, np. pod numerem 112.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0013",
+    "category": "bezpieczenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy dziecko o wzroście poniżej 150 cm co do zasady należy przewozić w foteliku bezpieczeństwa lub innym urządzeniu przytrzymującym?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 39 ust. 3 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Dziecko poniżej 150 cm wzrostu przewozi się w foteliku lub innym urządzeniu przytrzymującym dopasowanym do jego wagi i wzrostu. Przepisy przewidują nieliczne wyjątki.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0014",
+    "category": "bezpieczenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy wolno przewozić dziecko w foteliku ustawionym tyłem do kierunku jazdy na przednim siedzeniu, gdy poduszka powietrzna pasażera jest włączona?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 39 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Wybuch poduszki powietrznej może śmiertelnie zranić dziecko w foteliku tyłem do kierunku jazdy. Przed takim przewozem poduszkę trzeba wyłączyć.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0015",
+    "category": "manewry",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy na autostradzie wolno zawracać?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 22 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Zawracanie na autostradzie i drodze ekspresowej jest zabronione. Trzeba dojechać do najbliższego węzła i tam zmienić kierunek jazdy.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0016",
+    "category": "zatrzymanie_postoj",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy wolno zatrzymać pojazd na przejeździe kolejowym?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 49 ust. 1 pkt 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Zatrzymanie pojazdu na przejeździe kolejowym jest zabronione. Pojazd unieruchomiony na torach trzeba niezwłocznie usunąć.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0017",
+    "category": "pierwszenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy włączając się do ruchu, na przykład wyjeżdżając z parkingu, musisz ustąpić pierwszeństwa innym uczestnikom ruchu?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 17 ust. 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Kierujący włączający się do ruchu musi zachować szczególną ostrożność i ustąpić pierwszeństwa pojazdom oraz innym uczestnikom ruchu.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0018",
+    "category": "pierwszenstwo",
+    "type": "basic",
+    "points": 3,
+    "text": "Czy widząc pojazd uprzywilejowany z włączonymi niebieskimi światłami i sygnałem dźwiękowym, masz obowiązek ułatwić mu przejazd?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 9 ust. 2 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Uczestnik ruchu musi ułatwić przejazd pojazdowi uprzywilejowanemu, w razie potrzeby zjeżdżając na prawo lub zatrzymując się.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0019",
+    "category": "predkosc",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy w strefie zamieszkania dopuszczalna prędkość pojazdu wynosi 20 km/h?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 20 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "W strefie zamieszkania (znak D-40) obowiązuje limit 20 km/h, a pieszy ma pierwszeństwo przed pojazdami.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0020",
+    "category": "predkosc",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy na autostradzie samochód osobowy może jechać z prędkością 140 km/h, jeśli znaki nie stanowią inaczej?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 20 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Dopuszczalna prędkość samochodu osobowego na autostradzie wynosi 140 km/h, a na dwujezdniowej drodze ekspresowej 120 km/h.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0021",
+    "category": "oswietlenie",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy możesz włączyć tylne światło przeciwmgłowe, gdy z powodu mgły widoczność spadła poniżej 50 m?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 30 ust. 3 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Tylne światło przeciwmgłowe wolno włączyć, gdy zmniejszona przejrzystość powietrza ogranicza widoczność na odległość mniejszą niż 50 m. Gdy widoczność się poprawi, trzeba je wyłączyć.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0022",
+    "category": "zatrzymanie_postoj",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy wolno zatrzymać pojazd na jezdni 5 metrów przed przejściem dla pieszych?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 49 ust. 1 pkt 2 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Zatrzymanie jest zabronione na przejściu dla pieszych i w odległości mniejszej niż 10 m przed nim. Na drodze dwukierunkowej o dwóch pasach ruchu także za przejściem.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0023",
+    "category": "manewry",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy wyprzedzając rowerzystę, musisz zachować odstęp nie mniejszy niż 1 m?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 24 ust. 2 pkt 3 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Przy wyprzedzaniu roweru, wózka rowerowego, motoroweru lub pieszego trzeba zachować bezpieczny odstęp, nie mniejszy niż 1 m.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0024",
+    "category": "znaki",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy znak D-1 „droga z pierwszeństwem” informuje, że na najbliższych skrzyżowaniach masz pierwszeństwo przejazdu?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak D-1)",
+    "staticExplanation": "Znak D-1 informuje, że jedziesz drogą z pierwszeństwem. Pierwszeństwo obowiązuje na skrzyżowaniach do znaku D-2 „koniec drogi z pierwszeństwem”.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0025",
+    "category": "manewry",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy przed zmianą pasa ruchu musisz zawczasu i wyraźnie zasygnalizować ten zamiar kierunkowskazem?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 22 ust. 5 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Kierujący ma obowiązek zawczasu i wyraźnie sygnalizować zamiar zmiany kierunku jazdy lub pasa ruchu, a po wykonaniu manewru wyłączyć kierunkowskaz.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0026",
+    "category": "zatrzymanie_postoj",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy w razie awarii na autostradzie trójkąt ostrzegawczy ustawia się około 100 m za pojazdem?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 50 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Na autostradzie i drodze ekspresowej trójkąt ustawia się w odległości 100 m za pojazdem, poza obszarem zabudowanym 30–50 m, a w obszarze zabudowanym bezpośrednio za pojazdem lub na nim.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0027",
+    "category": "bezpieczenstwo",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy gaśnica jest obowiązkowym wyposażeniem samochodu osobowego?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie warunków technicznych pojazdów oraz zakresu ich niezbędnego wyposażenia",
+    "staticExplanation": "Samochód osobowy musi być wyposażony w gaśnicę oraz trójkąt ostrzegawczy.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0028",
+    "category": "pierwsza_pomoc",
+    "type": "basic",
+    "points": 2,
+    "text": "Czy nieprzytomnego poszkodowanego, który prawidłowo oddycha, należy ułożyć w pozycji bocznej ustalonej?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Wytyczne resuscytacji Europejskiej Rady Resuscytacji (ERC)",
+    "staticExplanation": "Pozycja boczna ustalona chroni drogi oddechowe przed zatkaniem językiem lub wymiocinami. Do przyjazdu służb trzeba stale kontrolować oddech.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0029",
+    "category": "znaki",
+    "type": "basic",
+    "points": 1,
+    "text": "Czy znak D-6 oznacza przejście dla pieszych?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak D-6)",
+    "staticExplanation": "Znak informacyjny D-6 oznacza przejście dla pieszych. Zbliżając się do niego, trzeba zachować szczególną ostrożność.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0030",
+    "category": "znaki",
+    "type": "basic",
+    "points": 1,
+    "text": "Czy znak B-36 „zakaz zatrzymywania się” pozwala na zatrzymanie pojazdu na czas do 1 minuty?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak B-36)",
+    "staticExplanation": "Znak B-36 zabrania każdego zatrzymania. Zatrzymanie do 1 minuty dopuszcza znak B-35 „zakaz postoju”.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0031",
+    "category": "oswietlenie",
+    "type": "basic",
+    "points": 1,
+    "text": "Czy w nocy poza obszarem zabudowanym możesz używać świateł drogowych, jeśli nie oślepiasz innych uczestników ruchu?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Art. 51 ust. 3 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Światła drogowe można włączać zamiast lub łącznie ze światłami mijania, jeśli nie oślepiają innych kierujących ani pieszych.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0032",
+    "category": "zatrzymanie_postoj",
+    "type": "basic",
+    "points": 1,
+    "text": "Czy unieruchomienie pojazdu na czas do 1 minuty nazywa się w przepisach postojem?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 2 pkt 29 i 30 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Unieruchomienie pojazdu do 1 minuty to zatrzymanie. Postój to unieruchomienie trwające dłużej niż 1 minutę.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0033",
+    "category": "znaki",
+    "type": "basic",
+    "points": 1,
+    "text": "Czy znak A-17 „dzieci” ostrzega przed miejscem, w którym dzieci mogą wejść na jezdnię?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "TAK",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak A-17)",
+    "staticExplanation": "Znak A-17 ostrzega przed miejscem szczególnie uczęszczanym przez dzieci, np. w pobliżu szkoły lub placu zabaw.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0034",
+    "category": "pierwsza_pomoc",
+    "type": "basic",
+    "points": 1,
+    "text": "Czy apteczka jest obowiązkowym wyposażeniem prywatnego samochodu osobowego w Polsce?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie warunków technicznych pojazdów oraz zakresu ich niezbędnego wyposażenia",
+    "staticExplanation": "W Polsce apteczka nie jest obowiązkowa w prywatnym samochodzie osobowym (jest wymagana m.in. w taksówkach i autobusach), ale warto ją mieć.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0035",
+    "category": "manewry",
+    "type": "basic",
+    "points": 1,
+    "text": "Czy cofanie na autostradzie jest dozwolone?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Art. 23 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Cofanie na autostradzie i drodze ekspresowej jest zabronione, także gdy kierujący przegapi zjazd.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0036",
+    "category": "pierwszenstwo",
+    "type": "basic",
+    "points": 1,
+    "text": "Czy na rondzie oznaczonym znakami C-12 i A-7 pojazd wjeżdżający na rondo ma pierwszeństwo przed pojazdem, który już się na nim znajduje?",
+    "answers": {
+      "TAK": "Tak",
+      "NIE": "Nie"
+    },
+    "correct": "NIE",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znaki C-12 i A-7)",
+    "staticExplanation": "Znak A-7 przed rondem oznacza, że wjeżdżający musi ustąpić pierwszeństwa pojazdom poruszającym się po rondzie.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0037",
+    "category": "pierwszenstwo",
+    "type": "specialist",
+    "points": 3,
+    "text": "Kto ma pierwszeństwo na skrzyżowaniu równorzędnym?",
+    "answers": {
+      "A": "Pojazd nadjeżdżający z lewej strony",
+      "B": "Pojazd nadjeżdżający z prawej strony",
+      "C": "Pojazd jadący prosto"
+    },
+    "correct": "B",
+    "media": null,
+    "legalBasis": "Art. 25 ust. 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Na skrzyżowaniu równorzędnym obowiązuje reguła prawej ręki.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0038",
+    "category": "predkosc",
+    "type": "specialist",
+    "points": 3,
+    "text": "Jaka jest dopuszczalna prędkość samochodu osobowego poza obszarem zabudowanym na drodze jednojezdniowej, która nie jest drogą ekspresową?",
+    "answers": {
+      "A": "90 km/h",
+      "B": "80 km/h",
+      "C": "100 km/h"
+    },
+    "correct": "A",
+    "media": null,
+    "legalBasis": "Art. 20 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Poza obszarem zabudowanym na zwykłej drodze jednojezdniowej limit wynosi 90 km/h. Na drodze dwujezdniowej z co najmniej dwoma pasami w każdym kierunku jest to 100 km/h.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0039",
+    "category": "bezpieczenstwo",
+    "type": "specialist",
+    "points": 3,
+    "text": "Od jakiego stężenia alkoholu we krwi mówimy o stanie nietrzeźwości?",
+    "answers": {
+      "A": "Powyżej 0,2 promila",
+      "B": "Powyżej 1,0 promila",
+      "C": "Powyżej 0,5 promila"
+    },
+    "correct": "C",
+    "media": null,
+    "legalBasis": "Art. 46 ust. 3 ustawy o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi",
+    "staticExplanation": "Stan nietrzeźwości to stężenie powyżej 0,5 promila we krwi lub 0,25 mg/dm³ w wydychanym powietrzu. Przedział 0,2–0,5 promila to stan po użyciu alkoholu.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0040",
+    "category": "pierwsza_pomoc",
+    "type": "specialist",
+    "points": 3,
+    "text": "Jaki jest prawidłowy stosunek uciśnięć klatki piersiowej do oddechów ratowniczych podczas resuscytacji osoby dorosłej?",
+    "answers": {
+      "A": "15 uciśnięć : 2 oddechy",
+      "B": "30 uciśnięć : 2 oddechy",
+      "C": "30 uciśnięć : 1 oddech"
+    },
+    "correct": "B",
+    "media": null,
+    "legalBasis": "Wytyczne resuscytacji Europejskiej Rady Resuscytacji (ERC)",
+    "staticExplanation": "U dorosłych wykonuje się 30 uciśnięć na głębokość 5–6 cm w tempie 100–120 na minutę, a następnie 2 oddechy ratownicze.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0041",
+    "category": "zatrzymanie_postoj",
+    "type": "specialist",
+    "points": 3,
+    "text": "Jaka jest minimalna odległość przed przejściem dla pieszych, w której wolno zatrzymać pojazd na jezdni?",
+    "answers": {
+      "A": "10 m",
+      "B": "5 m",
+      "C": "15 m"
+    },
+    "correct": "A",
+    "media": null,
+    "legalBasis": "Art. 49 ust. 1 pkt 2 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Zatrzymanie jest zabronione na przejściu i w odległości mniejszej niż 10 m przed nim, aby nie zasłaniać pieszych innym kierującym.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0042",
+    "category": "manewry",
+    "type": "specialist",
+    "points": 3,
+    "text": "Jaki minimalny odstęp musisz zachować, wyprzedzając rowerzystę?",
+    "answers": {
+      "A": "0,5 m",
+      "B": "1,5 m",
+      "C": "1 m"
+    },
+    "correct": "C",
+    "media": null,
+    "legalBasis": "Art. 24 ust. 2 pkt 3 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Przy wyprzedzaniu roweru odstęp musi wynosić co najmniej 1 m.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0043",
+    "category": "pierwszenstwo",
+    "type": "specialist",
+    "points": 3,
+    "text": "Co oznacza zielona strzałka (sygnał S-2) świecąca obok czerwonego światła?",
+    "answers": {
+      "A": "Możesz skręcić we wskazanym kierunku bez zatrzymywania się",
+      "B": "Możesz skręcić we wskazanym kierunku po zatrzymaniu się i ustąpieniu pierwszeństwa",
+      "C": "Masz nakaz skrętu we wskazanym kierunku"
+    },
+    "correct": "B",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (sygnał S-2)",
+    "staticExplanation": "Zielona strzałka zezwala na skręt dopiero po zatrzymaniu się przed sygnalizatorem i ustąpieniu pierwszeństwa pieszym i pojazdom z innych kierunków.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0044",
+    "category": "pierwszenstwo",
+    "type": "specialist",
+    "points": 3,
+    "text": "Jak masz się zachować, gdy na drodze o co najmniej dwóch pasach ruchu w jednym kierunku tworzy się zator?",
+    "answers": {
+      "A": "Utworzyć korytarz życia: na lewym pasie zjechać maksymalnie w lewo, na pozostałych w prawo",
+      "B": "Zjechać na pobocze i zatrzymać się",
+      "C": "Zatrzymać się dokładnie na środku pasa"
+    },
+    "correct": "A",
+    "media": null,
+    "legalBasis": "Art. 9 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Przy zatorze na drodze z co najmniej dwoma pasami w jednym kierunku kierujący muszą utworzyć korytarz życia dla pojazdów uprzywilejowanych.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0045",
+    "category": "bezpieczenstwo",
+    "type": "specialist",
+    "points": 3,
+    "text": "W jaki sposób kierujący może korzystać z telefonu podczas jazdy?",
+    "answers": {
+      "A": "W dowolny sposób, jeśli rozmowa jest krótka",
+      "B": "Tylko podczas jazdy autostradą",
+      "C": "Wyłącznie bez trzymania telefonu w ręku, np. przez zestaw głośnomówiący"
+    },
+    "correct": "C",
+    "media": null,
+    "legalBasis": "Art. 45 ust. 2 pkt 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Zakazane jest korzystanie z telefonu wymagającego trzymania słuchawki lub mikrofonu w ręku. Zestaw głośnomówiący lub słuchawkowy jest dozwolony.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0046",
+    "category": "pierwsza_pomoc",
+    "type": "specialist",
+    "points": 3,
+    "text": "Co należy zrobić w pierwszej kolejności po przybyciu na miejsce wypadku?",
+    "answers": {
+      "A": "Natychmiast wyciągnąć poszkodowanych z pojazdów",
+      "B": "Zadbać o własne bezpieczeństwo i zabezpieczyć miejsce zdarzenia",
+      "C": "Sfotografować miejsce zdarzenia"
+    },
+    "correct": "B",
+    "media": null,
+    "legalBasis": "Wytyczne resuscytacji Europejskiej Rady Resuscytacji (ERC)",
+    "staticExplanation": "Najpierw trzeba zadbać o własne bezpieczeństwo: zatrzymać się bezpiecznie, włączyć światła awaryjne i ustawić trójkąt. Dopiero potem ocenia się stan poszkodowanych i wzywa pomoc.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0047",
+    "category": "predkosc",
+    "type": "specialist",
+    "points": 3,
+    "text": "Jaka jest dopuszczalna prędkość samochodu osobowego w obszarze zabudowanym?",
+    "answers": {
+      "A": "50 km/h przez całą dobę",
+      "B": "50 km/h w dzień i 60 km/h w nocy",
+      "C": "60 km/h przez całą dobę"
+    },
+    "correct": "A",
+    "media": null,
+    "legalBasis": "Art. 20 ust. 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Od 1 czerwca 2021 r. limit w obszarze zabudowanym wynosi 50 km/h niezależnie od pory doby.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0048",
+    "category": "manewry",
+    "type": "specialist",
+    "points": 3,
+    "text": "W którym z wymienionych miejsc obowiązuje zakaz wyprzedzania pojazdu silnikowego?",
+    "answers": {
+      "A": "Na skrzyżowaniu, na którym ruch jest kierowany",
+      "B": "Na drodze jednokierunkowej",
+      "C": "Na przejeździe kolejowym i bezpośrednio przed nim"
+    },
+    "correct": "C",
+    "media": null,
+    "legalBasis": "Art. 24 ust. 7 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Wyprzedzanie na przejeździe kolejowym i bezpośrednio przed nim jest zabronione. Na skrzyżowaniu z ruchem kierowanym wyprzedzanie jest dozwolone.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0049",
+    "category": "oswietlenie",
+    "type": "specialist",
+    "points": 2,
+    "text": "Kiedy podczas jazdy musisz mieć włączone światła mijania lub, w dzień przy dobrej widoczności, światła do jazdy dziennej?",
+    "answers": {
+      "A": "Tylko od zmierzchu do świtu",
+      "B": "Przez całą dobę",
+      "C": "Tylko poza obszarem zabudowanym"
+    },
+    "correct": "B",
+    "media": null,
+    "legalBasis": "Art. 51 ust. 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Kierujący musi używać świateł mijania podczas jazdy przez całą dobę. W dzień przy dobrej przejrzystości powietrza może je zastąpić światłami do jazdy dziennej.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0050",
+    "category": "oswietlenie",
+    "type": "specialist",
+    "points": 2,
+    "text": "Kiedy możesz włączyć tylne światło przeciwmgłowe?",
+    "answers": {
+      "A": "Gdy przejrzystość powietrza ogranicza widoczność na odległość mniejszą niż 50 m",
+      "B": "Zawsze, gdy pada deszcz",
+      "C": "Zawsze po zmroku"
+    },
+    "correct": "A",
+    "media": null,
+    "legalBasis": "Art. 30 ust. 3 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Tylne światło przeciwmgłowe jest bardzo jaskrawe i oślepia jadących z tyłu, dlatego wolno go używać tylko przy widoczności poniżej 50 m.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0051",
+    "category": "zatrzymanie_postoj",
+    "type": "specialist",
+    "points": 2,
+    "text": "W jakiej odległości za pojazdem należy ustawić trójkąt ostrzegawczy na drodze poza obszarem zabudowanym, która nie jest autostradą ani drogą ekspresową?",
+    "answers": {
+      "A": "10–20 m",
+      "B": "100 m",
+      "C": "30–50 m"
+    },
+    "correct": "C",
+    "media": null,
+    "legalBasis": "Art. 50 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Poza obszarem zabudowanym trójkąt ustawia się 30–50 m za pojazdem, na autostradzie i drodze ekspresowej 100 m.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0052",
+    "category": "manewry",
+    "type": "specialist",
+    "points": 2,
+    "text": "Jaka powinna być odległość między pojazdami podczas holowania na linie (połączenie giętkie)?",
+    "answers": {
+      "A": "Od 1 do 3 m",
+      "B": "Od 4 do 6 m",
+      "C": "Od 7 do 10 m"
+    },
+    "correct": "B",
+    "media": null,
+    "legalBasis": "Art. 31 ust. 1 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Przy połączeniu giętkim odległość między pojazdami powinna wynosić 4–6 m, a przy sztywnym nie więcej niż 3 m. Linkę oznacza się chorągiewką.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0053",
+    "category": "znaki",
+    "type": "specialist",
+    "points": 2,
+    "text": "Co oznacza znak A-7 (odwrócony trójkąt z czerwoną obwódką)?",
+    "answers": {
+      "A": "Ustąp pierwszeństwa",
+      "B": "Stop",
+      "C": "Droga z pierwszeństwem"
+    },
+    "correct": "A",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak A-7)",
+    "staticExplanation": "Znak A-7 ostrzega, że na skrzyżowaniu musisz ustąpić pierwszeństwa pojazdom na drodze poprzecznej.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0054",
+    "category": "znaki",
+    "type": "specialist",
+    "points": 2,
+    "text": "Co oznacza znak B-35?",
+    "answers": {
+      "A": "Zakaz zatrzymywania się",
+      "B": "Zakaz wjazdu",
+      "C": "Zakaz postoju, przy czym zatrzymanie do 1 minuty jest dozwolone"
+    },
+    "correct": "C",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak B-35)",
+    "staticExplanation": "Znak B-35 zabrania postoju, ale pozwala na zatrzymanie trwające nie dłużej niż 1 minutę.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0055",
+    "category": "predkosc",
+    "type": "specialist",
+    "points": 2,
+    "text": "Jaka jest dopuszczalna prędkość pojazdu holującego inny pojazd w obszarze zabudowanym?",
+    "answers": {
+      "A": "20 km/h",
+      "B": "30 km/h",
+      "C": "50 km/h"
+    },
+    "correct": "B",
+    "media": null,
+    "legalBasis": "Art. 20 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Podczas holowania obowiązuje limit 30 km/h w obszarze zabudowanym i 60 km/h poza nim.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0056",
+    "category": "bezpieczenstwo",
+    "type": "specialist",
+    "points": 2,
+    "text": "Do jakiego wzrostu dziecko co do zasady musi być przewożone w foteliku lub innym urządzeniu przytrzymującym?",
+    "answers": {
+      "A": "150 cm",
+      "B": "135 cm",
+      "C": "160 cm"
+    },
+    "correct": "A",
+    "media": null,
+    "legalBasis": "Art. 39 ust. 3 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Granicą jest 150 cm wzrostu. Wyjątek dotyczy dziecka o wzroście co najmniej 135 cm na tylnym siedzeniu, gdy waga lub wzrost uniemożliwiają użycie fotelika.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0057",
+    "category": "znaki",
+    "type": "specialist",
+    "points": 1,
+    "text": "Co oznacza znak D-42?",
+    "answers": {
+      "A": "Koniec obszaru zabudowanego",
+      "B": "Strefa zamieszkania",
+      "C": "Obszar zabudowany"
+    },
+    "correct": "C",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak D-42)",
+    "staticExplanation": "Znak D-42 oznacza początek obszaru zabudowanego, a znak D-43 jego koniec.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0058",
+    "category": "znaki",
+    "type": "specialist",
+    "points": 1,
+    "text": "Co oznacza znak C-12?",
+    "answers": {
+      "A": "Nakaz jazdy w prawo",
+      "B": "Ruch okrężny",
+      "C": "Zakaz zawracania"
+    },
+    "correct": "B",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak C-12)",
+    "staticExplanation": "Znak C-12 to nakaz jazdy dookoła wyspy lub placu w kierunku wskazanym strzałkami, czyli ruch okrężny.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0059",
+    "category": "zatrzymanie_postoj",
+    "type": "specialist",
+    "points": 1,
+    "text": "Po jakim czasie zatrzymanie pojazdu staje się postojem?",
+    "answers": {
+      "A": "Po ponad 1 minucie",
+      "B": "Po ponad 3 minutach",
+      "C": "Po ponad 5 minutach"
+    },
+    "correct": "A",
+    "media": null,
+    "legalBasis": "Art. 2 pkt 29 i 30 ustawy Prawo o ruchu drogowym",
+    "staticExplanation": "Unieruchomienie pojazdu trwające dłużej niż 1 minutę jest postojem.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0060",
+    "category": "pierwsza_pomoc",
+    "type": "specialist",
+    "points": 1,
+    "text": "Jaki numer alarmowy działa w całej Unii Europejskiej?",
+    "answers": {
+      "A": "997",
+      "B": "911",
+      "C": "112"
+    },
+    "correct": "C",
+    "media": null,
+    "legalBasis": "Ustawa o systemie powiadamiania ratunkowego",
+    "staticExplanation": "Numer 112 to jednolity europejski numer alarmowy. Numer 997 to Policja, a 911 działa w Ameryce Północnej.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0061",
+    "category": "znaki",
+    "type": "specialist",
+    "points": 1,
+    "text": "Co oznacza znak D-40?",
+    "answers": {
+      "A": "Strefa ograniczonej prędkości",
+      "B": "Strefa zamieszkania",
+      "C": "Parking"
+    },
+    "correct": "B",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie znaków i sygnałów drogowych (znak D-40)",
+    "staticExplanation": "Znak D-40 oznacza strefę zamieszkania: limit 20 km/h, pierwszeństwo pieszych i postój tylko w wyznaczonych miejscach.",
+    "source": "probka-projektowa"
+  },
+  {
+    "id": "Q-0062",
+    "category": "bezpieczenstwo",
+    "type": "specialist",
+    "points": 1,
+    "text": "Który z wymienionych elementów jest obowiązkowym wyposażeniem samochodu osobowego w Polsce?",
+    "answers": {
+      "A": "Trójkąt ostrzegawczy",
+      "B": "Apteczka",
+      "C": "Kamizelka odblaskowa"
+    },
+    "correct": "A",
+    "media": null,
+    "legalBasis": "Rozporządzenie w sprawie warunków technicznych pojazdów oraz zakresu ich niezbędnego wyposażenia",
+    "staticExplanation": "Obowiązkowe są trójkąt ostrzegawczy i gaśnica. Apteczka i kamizelka są zalecane, ale w prywatnym samochodzie nie są wymagane.",
+    "source": "probka-projektowa"
+  }
+]

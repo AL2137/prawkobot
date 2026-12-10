@@ -1,0 +1,127 @@
+"""Historia odpowiedzi (FR-07), statystyki (FR-08), powtórka (FR-09), reset (FR-15),
+pseudonimizacja (NFR-08)."""
+
+from conftest import make_question
+
+from config import ExamConfig
+from repositories.memory_repo import InMemoryProgressRepository
+from services.progress_service import ProgressService, compute_stats, pseudonymize, select_weak_questions
+from services.scoring_service import ExamAnswer, score_exam
+
+
+def _answer(qid, correct, ts, category="znaki"):
+    return {"kind": "answer", "questionId": qid, "category": category, "correct": correct, "ts": ts}
+
+
+def _exam(score, passed, ts):
+    return {"kind": "exam", "score": score, "passed": passed, "ts": ts}
+
+
+def test_pseudonymize_is_stable_salted_and_hides_raw_id():
+    a = pseudonymize("webchat", "dl_123", "sol")
+    assert a == pseudonymize("webchat", "dl_123", "sol")
+    assert a != pseudonymize("webchat", "dl_123", "inna-sol")
+    assert a != pseudonymize("msteams", "dl_123", "sol")
+    assert a.startswith("u-") and "dl_123" not in a and len(a) == 34
+
+
+def test_compute_stats_overall_and_per_category():
+    attempts = [
+        _answer("Q1", True, "2026-01-01T10:00:00Z"),
+        _answer("Q1", False, "2026-01-01T10:01:00Z"),
+        _answer("Q2", True, "2026-01-01T10:02:00Z"),
+        _answer("Q3", False, "2026-01-01T10:03:00Z", category="predkosc"),
+    ]
+    stats = compute_stats(attempts)
+    assert (stats.answers, stats.correct, stats.pct, stats.distinct_questions) == (4, 2, 50, 3)
+    assert stats.categories["znaki"].pct == 67
+    assert stats.categories["predkosc"].pct == 0
+    # Dział z mniej niż 3 odpowiedziami nie jest uznawany za najsłabszy (przypadek).
+    assert stats.weakest_category == "znaki"
+
+
+def test_compute_stats_exams():
+    attempts = [
+        _exam(70, True, "2026-01-01T10:00:00Z"),
+        _exam(60, False, "2026-01-02T10:00:00Z"),
+        _exam(72, True, "2026-01-03T10:00:00Z"),
+    ]
+    stats = compute_stats(attempts)
+    assert (stats.exam_count, stats.exams_passed, stats.best_exam, stats.last_exam) == (3, 2, 72, 72)
+    assert not stats.recent_exams_passed
+    stats = compute_stats(attempts + [_exam(69, True, "2026-01-04"), _exam(74, True, "2026-01-05")])
+    assert stats.recent_exams_passed
+
+
+def test_weakest_category_none_when_everything_correct():
+    attempts = [_answer(f"Q{i}", True, f"2026-01-01T10:0{i}:00Z") for i in range(3)]
+    assert compute_stats(attempts).weakest_category is None
+
+
+def test_select_weak_questions_ranking():
+    attempts = [
+        # Q1: dwa błędy, ostatni błędny -> najwyżej
+        _answer("Q1", False, "2026-01-01T10:00:00Z"),
+        _answer("Q1", False, "2026-01-01T10:01:00Z"),
+        # Q2: jeden błąd
+        _answer("Q2", False, "2026-01-01T10:02:00Z"),
+        # Q3: błąd, potem poprawka -> opanowane, nie wraca
+        _answer("Q3", False, "2026-01-01T10:03:00Z"),
+        _answer("Q3", True, "2026-01-01T10:04:00Z"),
+        # Q4: zawsze dobrze -> nie wraca
+        _answer("Q4", True, "2026-01-01T10:05:00Z"),
+        # Q5: dwa błędy i jedna poprawka -> błędów więcej niż trafień, wraca
+        _answer("Q5", False, "2026-01-01T10:06:00Z"),
+        _answer("Q5", False, "2026-01-01T10:07:00Z"),
+        _answer("Q5", True, "2026-01-01T10:08:00Z"),
+    ]
+    assert select_weak_questions(attempts) == ["Q1", "Q2", "Q5"]
+    assert select_weak_questions(attempts, limit=1) == ["Q1"]
+    assert select_weak_questions([]) == []
+
+
+async def test_record_answer_stores_full_history():
+    repo = InMemoryProgressRepository()
+    service = ProgressService(repo)
+    question = make_question("Q-7", category="predkosc")
+    await service.record_answer("u-1", question, "NIE", False, 4200, "learn")
+    [attempt] = await repo.list_attempts("u-1")
+    assert attempt["questionId"] == "Q-7" and attempt["given"] == "NIE"
+    assert attempt["correct"] is False and attempt["timeMs"] == 4200 and attempt["mode"] == "learn"
+    assert attempt["category"] == "predkosc" and attempt["ts"].endswith("Z")
+    user = await repo.get_user("u-1")
+    assert user["totalAnswers"] == 1 and "name" not in user
+
+
+async def test_record_exam_saves_answers_and_result(exam_config: ExamConfig):
+    repo = InMemoryProgressRepository()
+    service = ProgressService(repo)
+    questions = [make_question("Q-A", points=3), make_question("Q-B", points=2)]
+    answers = {"Q-A": ExamAnswer("Q-A", "TAK", 1000), "Q-B": ExamAnswer("Q-B", "NIE", 2000)}
+    result = score_exam(questions, answers, exam_config)
+    await service.record_exam("u-1", questions, answers, result)
+    attempts = await repo.list_attempts("u-1")
+    assert [a["kind"] for a in attempts] == ["answer", "answer", "exam"]
+    exam = attempts[-1]
+    assert exam["score"] == 3 and exam["wrongIds"] == ["Q-B"] and exam["passed"] is False
+    assert (await repo.get_user("u-1"))["totalExams"] == 1
+    stats = await service.stats("u-1")
+    assert stats.exam_count == 1 and stats.answers == 2
+
+
+async def test_reset_removes_all_user_data_only():
+    repo = InMemoryProgressRepository()
+    service = ProgressService(repo)
+    await service.record_answer("u-1", make_question(), "TAK", True, 100, "learn")
+    await service.record_answer("u-2", make_question(), "TAK", True, 100, "learn")
+    assert await service.reset("u-1") == 2  # odpowiedź + profil
+    assert await repo.list_attempts("u-1") == [] and await repo.get_user("u-1") is None
+    assert len(await repo.list_attempts("u-2")) == 1
+
+
+async def test_weak_questions_from_repository():
+    repo = InMemoryProgressRepository()
+    service = ProgressService(repo)
+    await service.record_answer("u-1", make_question("Q-1"), "NIE", False, 100, "learn")
+    await service.record_answer("u-1", make_question("Q-2"), "TAK", True, 100, "learn")
+    assert await service.weak_questions("u-1") == ["Q-1"]

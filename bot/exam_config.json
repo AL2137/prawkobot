@@ -1,0 +1,19 @@
+{
+  "_opis": "Parametry egzaminu teoretycznego kat. B (rozdz. 1.6 dokumentu 01). Zmiana zasad egzaminu nie wymaga zmiany kodu.",
+  "basic": {
+    "count": 20,
+    "points_distribution": { "3": 10, "2": 6, "1": 4 },
+    "read_seconds": 20,
+    "answer_seconds": 15
+  },
+  "specialist": {
+    "count": 12,
+    "points_distribution": { "3": 6, "2": 4, "1": 2 },
+    "read_seconds": 0,
+    "answer_seconds": 50
+  },
+  "pass_threshold": 68,
+  "time_grace_seconds": 3,
+  "learn_batch_size": 10,
+  "review_batch_size": 10
+}

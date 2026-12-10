@@ -1,0 +1,26 @@
+[project]
+name = "prawkobot"
+version = "1.0.0"
+description = "PrawkoBot: chatbot do nauki na egzamin teoretyczny prawa jazdy kat. B (Azure AI Bot Service, Bot Framework SDK)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bot", "cards", "config", "dialogs", "repositories", "resources", "services", "tools", "app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# Prompty systemowe są pisane jako akapity tekstu.
+"services/ai_service.py" = ["E501"]
+# Test dymny ustawia sys.path i zmienne środowiskowe przed importem modułów bota.
+"tools/smoke_test.py" = ["E402"]
+"tools/import_questions.py" = ["E402"]

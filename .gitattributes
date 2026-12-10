@@ -1,0 +1,12 @@
+# Jednolite końce linii niezależnie od systemu (Windows / Linux w CI i App Service).
+* text=auto eol=lf
+
+# Skrypty Windows: CRLF, żeby działały w Windows PowerShell 5.1 i cmd.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Pliki binarne
+*.png binary
+*.jpg binary
+*.zip binary
