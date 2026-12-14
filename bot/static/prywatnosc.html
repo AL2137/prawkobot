@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Polityka prywatności · PrawkoBot</title>
+    <style>
+      body { margin: 0; background: #f4f6fb; color: #1d2433; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; line-height: 1.6; }
+      main { max-width: 760px; margin: 0 auto; padding: 24px 20px 48px; background: #fff; }
+      h1 { color: #0b5cad; margin-top: 8px; }
+      h2 { font-size: 1.15rem; margin-top: 28px; }
+      a { color: #0b5cad; }
+      .meta { color: #5b6475; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Polityka prywatności</h1>
+      <p class="meta">PrawkoBot, chatbot do nauki na egzamin teoretyczny prawa jazdy kat. B. Ostatnia aktualizacja: 14 grudnia 2026 r.</p>
+
+      <p>
+        PrawkoBot to projekt studencki o charakterze edukacyjnym. Zbiera tylko dane potrzebne do działania nauki
+        i liczenia postępów. Nie zapisuje imienia, nazwiska, adresu e-mail ani numeru telefonu.
+      </p>
+
+      <h2>Jakie dane zapisujemy</h2>
+      <ul>
+        <li>
+          <strong>Pseudonimowy identyfikator.</strong> To skrót SHA-256 utworzony z nazwy kanału (np. Teams, Messenger),
+          identyfikatora nadanego Ci przez ten kanał i tajnej wartości znanej tylko serwerowi. Z identyfikatora
+          nie da się odczytać, kim jesteś.
+        </li>
+        <li>
+          <strong>Historia odpowiedzi:</strong> numer i dział pytania, wybrana odpowiedź, czy była poprawna, czas
+          odpowiedzi, tryb (nauka, powtórka, egzamin) i data. Na tej podstawie bot liczy statystyki i dobiera powtórki.
+        </li>
+        <li><strong>Wyniki egzaminów próbnych:</strong> liczba punktów, wynik (zdany / niezdany), błędne pytania i data.</li>
+        <li>
+          <strong>Profil postępów:</strong> liczba odpowiedzi i egzaminów, data pierwszej i ostatniej aktywności,
+          liczba odpowiedzi danego dnia (cel dzienny) i seria dni nauki.
+        </li>
+        <li>
+          <strong>Stan bieżącej rozmowy</strong> (np. na którym pytaniu egzaminu jesteś), zapisany pod identyfikatorem
+          rozmowy nadanym przez kanał, żeby rozmowa przetrwała restart serwera.
+        </li>
+        <li>
+          <strong>Zgłoszenia błędów w pytaniach:</strong> opis, który wpiszesz po kliknięciu „Zgłoś błąd”, numer
+          pytania, dział, tryb i data. Zgłoszenie nie zawiera Twojego identyfikatora.
+        </li>
+      </ul>
+      <p>
+        Kanał rozmowy przekazuje botowi także nazwę wyświetlaną. Bot jej nie zapisuje. Treść pytań do eksperta
+        nie jest zapisywana w bazie bota.
+      </p>
+
+      <h2>Komu przekazujemy dane</h2>
+      <ul>
+        <li>
+          <strong>Microsoft Azure</strong> (App Service, Azure AI Bot Service, Cosmos DB): serwery, na których działa bot
+          i są przechowywane dane opisane wyżej.
+        </li>
+        <li>
+          <strong>Azure OpenAI</strong> (model językowy): treść pytań do „Zapytaj eksperta”, wiadomości wpisane
+          tekstem, których bot nie rozpoznał prostymi regułami, oraz pytania z bazy razem z Twoją odpowiedzią
+          (do wyjaśnień). Bez identyfikatora użytkownika. Według zasad Microsoft dane te nie są używane do trenowania
+          modeli; mogą być przez ograniczony czas przechowywane w celu wykrywania nadużyć.
+        </li>
+        <li>
+          <strong>Application Insights</strong>: dane techniczne o działaniu bota (typ wiadomości, nazwa kanału, czas
+          odpowiedzi, liczby i błędy), bez treści wiadomości i bez identyfikatora użytkownika.
+        </li>
+        <li>
+          <strong>Dostawca kanału</strong> (Microsoft Teams, Meta Messenger, Web Chat): przetwarza wiadomości według
+          własnej polityki prywatności.
+        </li>
+      </ul>
+      <p>
+        Twój adres IP jest przetwarzany w pamięci serwera, żeby ograniczyć liczbę połączeń ze strony demo
+        (limit żądań na godzinę). Nie zapisujemy go w bazie, a po godzinie przestaje być potrzebny.
+      </p>
+
+      <h2>Jak długo i jak usunąć dane</h2>
+      <p>
+        Dane przechowujemy do czasu, aż je usuniesz, albo do zakończenia projektu. Wpisz w rozmowie z botem
+        <strong>wyczyść postępy</strong> i potwierdź: bot usunie Twój profil oraz całą historię odpowiedzi i egzaminów.
+        Zgłoszenia błędów nie są powiązane z Tobą, więc zostają do czasu ich sprawdzenia.
+      </p>
+
+      <h2>Pliki cookie</h2>
+      <p>Strona demo nie używa plików cookie do śledzenia. Okno rozmowy Web Chat działa na tymczasowym tokenie.</p>
+
+      <h2>Kontakt</h2>
+      <p>
+        Pytania o dane i prośby niezwiązane z usunięciem postępów zgłoś w
+        <a href="https://github.com/AL2137/prawkobot/issues">repozytorium projektu na GitHubie</a>.
+        Zasady korzystania z bota opisuje <a href="/regulamin">regulamin</a>.
+      </p>
+    </main>
+  </body>
+</html>

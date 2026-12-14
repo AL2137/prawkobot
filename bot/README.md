@@ -50,7 +50,7 @@ Na pytania można odpowiadać przyciskami albo tekstem (`tak`, `nie`, `a`, `b`, 
 
 ```
 bot/
-├── app.py                    # aiohttp: /api/messages, /health, /api/token, opcjonalnie strona demo
+├── app.py                    # aiohttp: /api/messages, /health, /api/token, strona demo, /prywatnosc, /regulamin
 ├── config.py                 # zmienne środowiskowe + exam_config.json
 ├── exam_config.json          # parametry egzaminu (liczba pytań, punktacja, próg, czasy, cel dzienny)
 ├── bot/prawko_bot.py         # ActivityHandler: powitanie, przekazanie do MainDialog
@@ -81,7 +81,7 @@ bot/
 │   └── channels.py           # dopasowanie wiadomości do kanału (karty / lista / tekst)
 ├── resources/texts_pl.py     # wszystkie teksty interfejsu po polsku
 ├── data/questions.json       # próbka 62 pytań
-├── static/index.html         # strona demo z Web Chat
+├── static/                   # strona demo z Web Chat, polityka prywatności, regulamin
 ├── deploy/package.py         # paczka ZIP do wdrożenia w App Service
 └── tools/
     ├── import_questions.py   # import JSON/CSV do Cosmos DB
@@ -133,6 +133,7 @@ Format CSV opisuje nagłówek pliku `tools/import_questions.py`.
 - **Health check:** ścieżka `/health`. Endpoint sprawdza połączenie z Cosmos DB i przy awarii zwraca 503, więc App Service restartuje instancję.
 - **Kod:** `python deploy/package.py` tworzy `deploy/app.zip` bez testów i plików `.env`, do wgrania przez ZIP deploy.
 - **Strona demo** z Web Chat (`static/index.html`) jest pod adresem głównym aplikacji i pobiera token z `POST /api/token`.
+- **Polityka prywatności i regulamin** są pod adresami `/prywatnosc` i `/regulamin` (np. `https://<aplikacja>.azurewebsites.net/prywatnosc`). Te adresy podaje się przy publikacji bota w Teams (manifest aplikacji) i w aplikacji Messengera na Facebooku.
 
 ## Decyzje i ograniczenia implementacji
 

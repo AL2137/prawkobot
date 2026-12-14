@@ -5,6 +5,8 @@ Endpointy:
 - GET  /health       : health-check dla App Service; 503, gdy Cosmos DB nie odpowiada
 - POST /api/token    : wymiana sekretu Direct Line na krótkotrwały token dla Web Chat
 - GET  /             : strona demo z Web Chat, jeśli istnieje plik static/index.html
+- GET  /prywatnosc   : polityka prywatności (adres do Teams i Messengera)
+- GET  /regulamin    : regulamin
 
 Uruchomienie lokalne: python app.py, a następnie w Emulatorze adres http://localhost:3978/api/messages.
 """
@@ -60,6 +62,13 @@ def client_ip(forwarded_for: Optional[str], remote: Optional[str]) -> str:
     if last.count(":") == 1:  # IPv4:port
         return last.split(":")[0]
     return last
+
+
+def _file_handler(path: Path):
+    async def handler(_: Request) -> web.FileResponse:
+        return web.FileResponse(path, headers={"Content-Type": "text/html; charset=utf-8"})
+
+    return handler
 
 
 def create_storage(config: DefaultConfig) -> Storage:
@@ -233,6 +242,11 @@ def create_app(config: DefaultConfig | None = None) -> web.Application:
 
         app.router.add_get("/", index)
         app.router.add_static("/static", static_dir)
+
+    # Polityka prywatności i regulamin: ich adresy podaje się przy publikacji bota w Teams i Messengerze.
+    for route, page in (("/prywatnosc", "prywatnosc.html"), ("/regulamin", "regulamin.html")):
+        if (static_dir / page).exists():
+            app.router.add_get(route, _file_handler(static_dir / page))
 
     async def on_cleanup(_: web.Application):
         if cosmos_context is not None:

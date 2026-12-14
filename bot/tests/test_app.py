@@ -234,3 +234,44 @@ async def test_token_is_rate_limited_per_client_ip(make_client):
     assert limited.status == 429 and int(limited.headers["Retry-After"]) > 0
     assert "error" in await limited.json()
     assert other_ip.status == 200
+
+
+# --- Polityka prywatności i regulamin (adresy wymagane przy publikacji w Teams i Messengerze) ---
+
+
+@pytest.mark.parametrize("path, heading", [("/prywatnosc", "Polityka prywatności"), ("/regulamin", "Regulamin")])
+async def test_legal_pages_served_as_html(make_client, path, heading):
+    client = await make_client()
+    response = await client.get(path)
+    assert response.status == 200 and response.content_type == "text/html"
+    text = await response.text()
+    assert f"<h1>{heading}" in text and '<html lang="pl">' in text
+
+
+async def test_privacy_page_describes_stored_data_and_deletion(make_client):
+    client = await make_client()
+    text = (await (await client.get("/prywatnosc")).text()).lower()
+    for phrase in (
+        "pseudonimowy identyfikator",
+        "historia odpowiedzi",
+        "wyczyść postępy",
+        "Azure OpenAI",
+        "zgłoszenia błędów",
+        "Application Insights",
+        "adres IP",
+        "/regulamin",
+    ):
+        assert phrase.lower() in text, phrase
+
+
+async def test_terms_page_states_educational_use_and_links_privacy(make_client):
+    client = await make_client()
+    text = await (await client.get("/regulamin")).text()
+    for phrase in ("edukacyjny", "nie gwarantuje", "Prawo o ruchu drogowym", "danych osobowych", "/prywatnosc"):
+        assert phrase in text, phrase
+
+
+async def test_demo_page_links_to_legal_pages(make_client):
+    client = await make_client()
+    text = await (await client.get("/")).text()
+    assert 'href="prywatnosc"' in text and 'href="regulamin"' in text

@@ -11,6 +11,7 @@ Chatbot po polsku do nauki na egzamin teoretyczny prawa jazdy kategorii B. Napis
 - **Zapytaj eksperta:** pytania z przepisów ruchu drogowego, na które odpowiada Azure OpenAI z kontekstem z bazy pytań. Bez AI bot pokazuje pasujące pytania z bazy.
 - **Zgłoś błąd w pytaniu:** krótki opis od użytkownika trafia do bazy do sprawdzenia.
 - **Wiele kanałów:** Web Chat, Teams, Facebook Messenger, Telegram, Slack, SMS. Bot sam dopasowuje odpowiedzi do możliwości kanału.
+- **Polityka prywatności i regulamin** jako strony aplikacji (`/prywatnosc`, `/regulamin`).
 
 Każda funkcja działa także bez Azure OpenAI: wtedy wyjaśnienia pochodzą z bazy pytań.
 
