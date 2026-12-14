@@ -1,4 +1,4 @@
-"""Telemetria do Application Insights (NFR-15) przez Azure Monitor OpenTelemetry.
+"""Telemetria do Application Insights przez Azure Monitor OpenTelemetry.
 
 Bez APPLICATIONINSIGHTS_CONNECTION_STRING zdarzenia trafiają tylko do logów aplikacji.
 Własne zdarzenia (np. ExamFinished, OpenAICall, TurnHandled) są widoczne w tabeli customEvents.

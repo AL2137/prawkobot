@@ -1,8 +1,8 @@
-"""„Zapytaj eksperta” (FR-10, FR-13, US-05): swobodne pytania o przepisy.
+"""„Zapytaj eksperta”: swobodne pytania o przepisy.
 
 Odpowiedź AI opiera się na pytaniach z bazy dobranych wyszukiwaniem słów kluczowych
-(prosty RAG; Azure AI Search jest opcjonalnym rozszerzeniem z rozdz. 4.2). Bez AI bot
-pokazuje pasujące wyjaśnienia z bazy (NFR-17).
+(prosty RAG; można go zastąpić Azure AI Search). Bez AI bot
+pokazuje pasujące wyjaśnienia z bazy.
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ class ExpertDialog(ComponentDialog):
         return await step.prompt(FREE_TEXT_PROMPT, PromptOptions())
 
     async def _within_limit(self, step: WaterfallStepContext) -> bool:
-        """Limit pytań na użytkownika (Z-2). Bez Azure OpenAI pytania nic nie kosztują, więc nie ma limitu."""
+        """Limit pytań na użytkownika. Bez Azure OpenAI pytania nic nie kosztują, więc nie ma limitu."""
         limiter = self.services.expert_limiter
         if limiter is None or not self.services.ai.available:
             return True

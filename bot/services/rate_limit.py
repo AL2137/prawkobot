@@ -1,4 +1,4 @@
-"""Limit żądań w przesuwanym oknie czasu (przegląd bezpieczeństwa, Z-2).
+"""Limit żądań w przesuwanym oknie czasu (przegląd bezpieczeństwa).
 
 Chroni budżet Azure OpenAI („Zapytaj eksperta”, globalny limit wywołań AI) i publiczny
 endpoint /api/token. Liczniki są w pamięci jednej instancji App Service: po restarcie

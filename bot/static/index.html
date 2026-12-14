@@ -106,14 +106,14 @@
           return;
         }
 
-        // Sekret Direct Line zostaje na serwerze: strona dostaje tylko krótkotrwały token (rozdz. 6).
+        // Sekret Direct Line zostaje na serwerze: strona dostaje tylko krótkotrwały token.
         let session;
         try {
           const response = await fetch("api/token", { method: "POST" });
           if (response.status === 503) {
             showError(
               "Kanał Direct Line nie jest skonfigurowany (brak DIRECT_LINE_SECRET). " +
-                "Lokalnie użyj Bot Framework Emulator, a w Azure uruchom skrypt wdrożenia."
+                "Lokalnie użyj Bot Framework Emulator, a w Azure ustaw DIRECT_LINE_SECRET w App Service."
             );
             return;
           }

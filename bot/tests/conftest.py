@@ -1,4 +1,4 @@
-"""Wspólne elementy testów PrawkoBot (dokument 03).
+"""Wspólne elementy testów PrawkoBot.
 
 Testy działają bez sieci i bez Azure: pytania z data/questions.json, repozytoria w pamięci,
 Bot Framework TestAdapter zamiast Bot Connector i atrapa klienta Azure OpenAI.

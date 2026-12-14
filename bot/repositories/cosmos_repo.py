@@ -1,4 +1,4 @@
-"""Repozytoria na Azure Cosmos DB for NoSQL (baza prawkobot, rozdz. 5.4 dokumentu 01).
+"""Repozytoria na Azure Cosmos DB for NoSQL (baza prawkobot).
 
 Kontenery: questions (/category), users (/userId), attempts (/userId), reports (/questionId). Stan rozmowy (botstate)
 obsługuje osobno CosmosDbPartitionedStorage z Bot Framework (patrz create_storage w app.py).
@@ -25,7 +25,7 @@ REPORTS = "reports"
 
 
 class CosmosContext:
-    """Wspólny klient Cosmos DB. Bez klucza używa Managed Identity / az login (NFR-05);
+    """Wspólny klient Cosmos DB. Bez klucza używa Managed Identity / az login;
     tożsamość potrzebuje wtedy roli „Cosmos DB Built-in Data Contributor”."""
 
     def __init__(

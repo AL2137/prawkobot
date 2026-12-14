@@ -6,7 +6,7 @@ egzamin z wynikiem 74 pkt i przeglądem błędów, przekroczenie czasu, ekspert 
 reset postępów, a także wyjaśnienia z atrapą Azure OpenAI i fallback przy awarii AI.
 
 Uruchomienie z katalogu bot/:  python -m tools.smoke_test   (opcja -v wypisuje rozmowę)
-Pełne testy jednostkowe i dialogowe (pytest) są w osobnym etapie projektu (dokument 03).
+Pełne testy jednostkowe i dialogowe (pytest) są w katalogu tests/.
 """
 
 import asyncio

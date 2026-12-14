@@ -1,4 +1,4 @@
-"""ActivityHandler bota: powitanie (FR-01) i przekazanie wiadomości do MainDialog."""
+"""ActivityHandler bota: powitanie i przekazanie wiadomości do MainDialog."""
 
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
-"""Nauka tematyczna (FR-02, FR-03, FR-04, FR-07, US-01, US-02).
+"""Nauka tematyczna.
 
 Jedna iteracja dialogu to jedno pytanie: karta pytania, odpowiedź, karta z wyjaśnieniem
 i „Dalej”. Stan serii (dział, zadane pytania, wynik) jest przekazywany w opcjach
-replace_dialog, więc trafia do stanu rozmowy w Cosmos DB i przetrwa restart aplikacji (ADR-04).
+replace_dialog, więc trafia do stanu rozmowy w Cosmos DB i przetrwa restart aplikacji.
 """
 
 from __future__ import annotations

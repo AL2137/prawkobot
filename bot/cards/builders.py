@@ -80,7 +80,7 @@ def _question_body(question: dict, header: str, extra: Iterable[str] = ()) -> Li
             {
                 "type": "Image",
                 "url": media["url"],
-                "altText": media.get("altText") or question["text"],  # NFR-12
+                "altText": media.get("altText") or question["text"],
                 "size": "Stretch",
             }
         )
@@ -153,7 +153,7 @@ def _after_answer_actions(question: dict, reportable: bool) -> List[dict]:
 def feedback_card(
     question: dict, given: Optional[str], explanation: str, source: str, reportable: bool = False
 ) -> Attachment:
-    """Karta po odpowiedzi w nauce: wynik, poprawna odpowiedź, wyjaśnienie i „Dalej” (FR-04)."""
+    """Karta po odpowiedzi w nauce: wynik, poprawna odpowiedź, wyjaśnienie i „Dalej”."""
     body = [_text(question["text"], size="Small", isSubtle=True)]
     body += _explanation_blocks(question, given, explanation, source, show_result=True)
     return _card(body, _after_answer_actions(question, reportable))
@@ -168,7 +168,7 @@ def mistake_card(
     header: str,
     reportable: bool = False,
 ) -> Attachment:
-    """Przegląd błędu po egzaminie (FR-06)."""
+    """Przegląd błędu po egzaminie."""
     body = _question_body(question, header)
     note = T.EXAM_TIMEOUT_NOTE if timed_out else ""
     body += _explanation_blocks(question, given, explanation, source, show_result=False, note=note)

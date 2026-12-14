@@ -39,7 +39,7 @@ class BotServices:
     intents: IntentService
     exam: ExamConfig
     user_id_salt: str
-    # Limit pytań do eksperta na użytkownika (Z-2); None = bez limitu.
+    # Limit pytań do eksperta na użytkownika; None = bez limitu.
     expert_limiter: Optional[RateLimiter] = None
     # Zgłoszenia błędów w pytaniach; None = bez przycisku „Zgłoś błąd”.
     reports: Optional[ReportService] = None
@@ -70,7 +70,7 @@ def user_id(context: TurnContext, salt: str) -> str:
 
 
 async def send_typing(context: TurnContext) -> None:
-    """Wskaźnik pisania przed dłuższym wywołaniem AI (NFR-02)."""
+    """Wskaźnik pisania przed dłuższym wywołaniem AI."""
     await context.send_activity(Activity(type=ActivityTypes.typing))
 
 
@@ -86,7 +86,7 @@ def card_message(attachment) -> Activity:
 
 async def answer_validator(prompt_context: PromptValidatorContext) -> bool:
     """Przyjmuje TAK/NIE lub A/B/C dla bieżącego pytania. Opcja allow_cancel przepuszcza
-    polecenia przerwania, które obsługuje dialog egzaminu (UC2, scenariusz 4b)."""
+    polecenia przerwania, które obsługuje dialog egzaminu."""
     validations = prompt_context.options.validations or {}
     context = prompt_context.context
     value = submit_value(context)

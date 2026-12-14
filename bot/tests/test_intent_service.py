@@ -1,4 +1,4 @@
-"""Rozpoznawanie intencji z tekstu (FR-11) i polecenia globalne (FR-12)."""
+"""Rozpoznawanie intencji z tekstu i polecenia globalne."""
 
 import pytest
 from conftest import FakeOpenAIClient

@@ -1,9 +1,9 @@
-"""Symulacja egzaminu teoretycznego (FR-05, FR-06, UC2, US-03).
+"""Symulacja egzaminu teoretycznego.
 
 Przebieg: losowanie 32 pytań wg exam_config, pytania jedno po drugim bez informacji
 o poprawności i bez możliwości powrotu, limit czasu sprawdzany przy odpowiedzi, wynik
 ZDANY/NIEZDANY i przegląd błędów z wyjaśnieniami. Cały stan egzaminu jest w opcjach
-dialogu, a więc w stanie rozmowy (ADR-04).
+dialogu, a więc w stanie rozmowy.
 """
 
 from __future__ import annotations
@@ -156,7 +156,7 @@ class ExamDialog(ComponentDialog):
             return await step.replace_dialog(SUMMARY, state)
         return await step.replace_dialog(LOOP, state)
 
-    # --- Wynik (FR-06) ---
+    # --- Wynik ---
 
     async def summary_step(self, step: WaterfallStepContext) -> DialogTurnResult:
         state = dict(step.options)

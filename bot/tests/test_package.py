@@ -1,4 +1,4 @@
-"""Pakowanie kodu dla App Service: sekrety lokalne nie mogą trafić na serwer (NFR-05)."""
+"""Pakowanie kodu dla App Service: sekrety lokalne nie mogą trafić na serwer."""
 
 import importlib.util
 import zipfile

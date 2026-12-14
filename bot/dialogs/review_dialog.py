@@ -1,4 +1,4 @@
-"""Powtórka słabych stron (FR-09): ta sama mechanika co nauka tematyczna, ale pytania
+"""Powtórka słabych stron: ta sama mechanika co nauka tematyczna, ale pytania
 pochodzą z planu powtórek metodą Leitnera (ProgressService.review_plan)."""
 
 from __future__ import annotations

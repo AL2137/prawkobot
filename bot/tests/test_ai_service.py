@@ -1,5 +1,5 @@
-"""Integracja z Azure OpenAI na atrapie klienta: wyjaśnienia (FR-04), ekspert (FR-10),
-ograniczenie tematu (FR-13, NFR-09), zgodność z kluczem (NFR-10) i fallback (NFR-17)."""
+"""Integracja z Azure OpenAI na atrapie klienta: wyjaśnienia, ekspert,
+ograniczenie tematu, zgodność z kluczem i fallback."""
 
 import pytest
 from conftest import FakeOpenAIClient, make_question
@@ -24,7 +24,7 @@ async def test_explain_uses_answer_key_from_database():
     assert "Odpowiedź kursanta: A) Odpowiedź A (błędna)" in user
     assert "Art. 1 ustawy testowej" in user
     assert "<dane>" in user and "</dane>" in user
-    # NFR-10: temperatura ograniczona do 0,3 niezależnie od konfiguracji.
+    # Temperatura ograniczona do 0,3 niezależnie od konfiguracji.
     assert call["temperature"] == 0.3
     assert "nie podważaj jej" in call["messages"][0]["content"]
 
@@ -119,7 +119,7 @@ def test_system_prompts_limit_scope():
 
 
 async def test_global_call_limit_falls_back_without_calling_ai():
-    """Z-2: globalny limit wywołań Azure OpenAI chroni budżet; po jego wyczerpaniu bot działa jak bez AI."""
+    """Globalny limit wywołań Azure OpenAI chroni budżet; po jego wyczerpaniu bot działa jak bez AI."""
     client = FakeOpenAIClient()
     ai = AiService(client=client, call_limiter=RateLimiter(limit=1, window_seconds=3600))
     first = await ai.explain(make_question("Q-1"), "NIE")

@@ -1,5 +1,5 @@
 """Interfejsy repozytoriów. Dialogi i serwisy zależą tylko od nich, więc lokalnie można użyć
-implementacji w pamięci, a w Azure implementacji na Cosmos DB (ADR-03)."""
+implementacji w pamięci, a w Azure implementacji na Cosmos DB."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ class QuestionRepository(ABC):
 
     @abstractmethod
     async def upsert_questions(self, questions: List[dict]) -> int:
-        """Dodaje lub aktualizuje pytania (import FR-14). Zwraca liczbę zapisanych."""
+        """Dodaje lub aktualizuje pytania (import pytań). Zwraca liczbę zapisanych."""
 
 
 class ProgressRepository(ABC):
@@ -36,7 +36,7 @@ class ProgressRepository(ABC):
 
     @abstractmethod
     async def delete_user_data(self, user_id: str) -> int:
-        """Usuwa profil i całą historię użytkownika (FR-15, RODO). Zwraca liczbę usuniętych dokumentów."""
+        """Usuwa profil i całą historię użytkownika (RODO). Zwraca liczbę usuniętych dokumentów."""
 
 
 class ReportRepository(ABC):

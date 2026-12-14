@@ -1,4 +1,4 @@
-"""Limity żądań (przegląd bezpieczeństwa, Z-2): ekspert, wywołania Azure OpenAI i /api/token."""
+"""Limity żądań (przegląd bezpieczeństwa): ekspert, wywołania Azure OpenAI i /api/token."""
 
 from services.rate_limit import RateLimiter
 

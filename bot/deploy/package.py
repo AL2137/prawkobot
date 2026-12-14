@@ -28,7 +28,7 @@ EXCLUDED_DIRS = {
     "htmlcov",
 }
 EXCLUDED_FILES = {".coverage"}
-# Pliki .env i ich kopie (.env.bak z deploy.ps1 -WriteEnv) zawierają klucze, więc nie trafiają na serwer.
+# Pliki .env i ich kopie (np. .env.bak) zawierają klucze, więc nie trafiają na serwer.
 ALLOWED_ENV_FILES = {".env.example"}
 EXCLUDED_SUFFIXES = {".pyc", ".zip", ".log"}
 

@@ -1,4 +1,4 @@
-"""Import pytań z pliku JSON lub CSV do bazy (FR-14, US-06).
+"""Import pytań z pliku JSON lub CSV do bazy.
 
 Przykłady (uruchamiane z katalogu bot/):
     python -m tools.import_questions data/questions.json --dry-run

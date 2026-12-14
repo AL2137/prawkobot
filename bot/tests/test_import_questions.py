@@ -1,4 +1,4 @@
-"""Import pytań z JSON i CSV (FR-14, US-06)."""
+"""Import pytań z JSON i CSV."""
 
 import json
 

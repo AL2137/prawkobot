@@ -10,7 +10,7 @@ Uruchomienie z katalogu bot/ (bot musi działać w drugim oknie: python app.py):
     python -m tools.api_test --text "Kto ma pierwszeństwo na rondzie?"   # jedna własna wiadomość
 
 Działa tylko z lokalnym botem bez MicrosoftAppId (bez uwierzytelniania). Wdrożony bot w Azure
-odrzuca takie żądania kodem 401, bo wymaga tokenu Bot Connector (NFR-06).
+odrzuca takie żądania kodem 401, bo wymaga tokenu Bot Connector.
 """
 
 from __future__ import annotations

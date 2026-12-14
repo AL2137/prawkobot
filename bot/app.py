@@ -2,8 +2,8 @@
 
 Endpointy:
 - POST /api/messages : aktywności z Azure AI Bot Service lub Bot Framework Emulator
-- GET  /health       : health-check dla App Service (NFR-03); 503, gdy Cosmos DB nie odpowiada
-- POST /api/token    : wymiana sekretu Direct Line na krótkotrwały token dla Web Chat (rozdz. 6)
+- GET  /health       : health-check dla App Service; 503, gdy Cosmos DB nie odpowiada
+- POST /api/token    : wymiana sekretu Direct Line na krótkotrwały token dla Web Chat
 - GET  /             : strona demo z Web Chat, jeśli istnieje plik static/index.html
 
 Uruchomienie lokalne: python app.py, a następnie w Emulatorze adres http://localhost:3978/api/messages.
@@ -63,7 +63,7 @@ def client_ip(forwarded_for: Optional[str], remote: Optional[str]) -> str:
 
 
 def create_storage(config: DefaultConfig) -> Storage:
-    """Stan rozmowy: CosmosDbPartitionedStorage w Azure (ADR-04), pamięć RAM lokalnie."""
+    """Stan rozmowy: CosmosDbPartitionedStorage w Azure, pamięć RAM lokalnie."""
     if config.use_cosmos and config.COSMOS_KEY:
         from botbuilder.azure import CosmosDbPartitionedConfig, CosmosDbPartitionedStorage
 
@@ -99,7 +99,7 @@ def create_services(config: DefaultConfig) -> tuple[BotServices, object]:
             key=config.COSMOS_KEY,
             database=config.COSMOS_DATABASE,
             # Tworzenie bazy i kontenerów to operacja płaszczyzny zarządzania: przy Managed
-            # Identity zasoby tworzy skrypt wdrożenia, a aplikacja tylko z nich korzysta.
+            # Identity bazę i kontenery trzeba utworzyć wcześniej, a aplikacja tylko z nich korzysta.
             create_if_missing=bool(config.COSMOS_KEY),
         )
         question_repo = CosmosQuestionRepository(cosmos_context)
@@ -166,7 +166,7 @@ def create_app(config: DefaultConfig | None = None) -> web.Application:
         try:
             return await adapter.process(req, bot)
         except jwt.PyJWTError as error:
-            # Uszkodzony token JWT to błąd uwierzytelnienia (401), a nie błąd serwera (NFR-06).
+            # Uszkodzony token JWT to błąd uwierzytelnienia (401), a nie błąd serwera.
             logger.warning("Odrzucono żądanie z nieprawidłowym tokenem: %s", error)
             raise web.HTTPUnauthorized() from error
 
@@ -191,7 +191,7 @@ def create_app(config: DefaultConfig | None = None) -> web.Application:
             return json_response({"error": "Direct Line nie jest skonfigurowany"}, status=503)
         ip = client_ip(req.headers.get("X-Forwarded-For"), req.remote)
         if not token_limiter.hit(ip):
-            # Publiczny endpoint bez logowania: limit chroni przed masowym pobieraniem tokenów (Z-2).
+            # Publiczny endpoint bez logowania: limit chroni przed masowym pobieraniem tokenów.
             logger.warning("Przekroczony limit /api/token dla jednego adresu IP")
             return json_response(
                 {"error": "Za dużo żądań, spróbuj później"},

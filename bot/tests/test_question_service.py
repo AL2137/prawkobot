@@ -1,5 +1,5 @@
-"""Baza pytań: walidacja (FR-14), losowanie do nauki (FR-02), zestaw egzaminu (FR-05),
-wyszukiwanie kontekstu dla eksperta (FR-10)."""
+"""Baza pytań: walidacja, losowanie do nauki, zestaw egzaminu,
+wyszukiwanie kontekstu dla eksperta."""
 
 import random
 from collections import Counter

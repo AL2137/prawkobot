@@ -1,4 +1,4 @@
-"""Konfiguracja egzaminu w pliku (R-06) i zmiennych środowiskowych (NFR-05)."""
+"""Konfiguracja egzaminu w pliku i zmiennych środowiskowych."""
 
 import pytest
 

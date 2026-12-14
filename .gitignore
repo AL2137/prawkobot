@@ -1,11 +1,13 @@
-# Sekrety: pliki .env z kluczami Azure nigdy nie trafiają do repozytorium (NFR-05).
+# Sekrety: pliki .env z kluczami Azure nigdy nie trafiają do repozytorium.
 .env
 .env.*
 !.env.example
 
-# Skrypty automatycznego wdrożenia na Azure trzymamy tylko lokalnie (wdrażamy ręcznie).
+# Pliki trzymane tylko lokalnie: skrypty wdrożenia, ich test i dokumenty robocze.
 bot/deploy/*.ps1
 bot/deploy/*.bicep
+bot/tests/test_deploy_script.py
+/0[0-9]-*.md
 
 # Kopia kodu w ZIP (dawny sposób przekazywania projektu) i paczki wdrożeniowe
 *.zip

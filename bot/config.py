@@ -1,8 +1,8 @@
 """Konfiguracja aplikacji PrawkoBot.
 
 Wartości pochodzą ze zmiennych środowiskowych (lokalnie z pliku .env, w Azure z ustawień
-App Service, gdzie sekrety są referencjami do Key Vault: NFR-05). Parametry egzaminu są
-w pliku exam_config.json (wymaganie R-06: zmiana zasad bez zmiany kodu).
+App Service, gdzie sekrety są referencjami do Key Vault). Parametry egzaminu są
+w pliku exam_config.json (zmiana zasad bez zmiany kodu).
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ def _env(name: str, default: str = "") -> str:
 @dataclass
 class DefaultConfig:
     """Nazwy APP_ID, APP_PASSWORD, APP_TYPE i APP_TENANTID są wymagane przez
-    ConfigurationBotFrameworkAuthentication (weryfikacja tokenu JWT od Bot Connector: NFR-06)."""
+    ConfigurationBotFrameworkAuthentication (weryfikacja tokenu JWT od Bot Connector)."""
 
     PORT: int = int(_env("PORT", "3978"))
     APP_ID: str = _env("MicrosoftAppId")
@@ -119,7 +119,7 @@ class DefaultConfig:
     AI_TEMPERATURE: float = float(_env("AI_TEMPERATURE", "0.2"))
     AI_MAX_INPUT_CHARS: int = int(_env("AI_MAX_INPUT_CHARS", "500"))
 
-    # Limity żądań na godzinę (Z-2); 0 wyłącza limit. Liczone w pamięci jednej instancji.
+    # Limity żądań na godzinę; 0 wyłącza limit. Liczone w pamięci jednej instancji.
     EXPERT_LIMIT_PER_HOUR: int = int(_env("EXPERT_LIMIT_PER_HOUR", "20"))
     AI_CALLS_PER_HOUR: int = int(_env("AI_CALLS_PER_HOUR", "300"))
     TOKEN_LIMIT_PER_HOUR: int = int(_env("TOKEN_LIMIT_PER_HOUR", "30"))
@@ -141,7 +141,7 @@ class DefaultConfig:
     def __post_init__(self):
         # Bez MicrosoftAppId (lokalnie w Emulatorze) uwierzytelnianie jest wyłączone, a SDK
         # akceptuje wtedy tylko typ MultiTenant. W Azure obowiązuje SingleTenant lub
-        # UserAssignedMSI z identyfikatorem aplikacji i tenantem (ADR-05).
+        # UserAssignedMSI z identyfikatorem aplikacji i tenantem.
         if not self.APP_ID:
             self.APP_TYPE = "MultiTenant"
 

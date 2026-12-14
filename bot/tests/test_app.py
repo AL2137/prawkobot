@@ -1,5 +1,5 @@
-"""Endpointy HTTP aplikacji: /health (NFR-03), /api/token (Web Chat, rozdz. 6),
-/api/messages z uwierzytelnianiem Bot Connector (NFR-06) i strona demo."""
+"""Endpointy HTTP aplikacji: /health, /api/token (Web Chat),
+/api/messages z uwierzytelnianiem Bot Connector i strona demo."""
 
 import json
 import socket
@@ -209,7 +209,7 @@ def test_client_ip(forwarded, remote, expected):
 
 
 async def test_token_is_rate_limited_per_client_ip(make_client):
-    """Z-2: /api/token jest publiczny, więc jeden adres IP może pobrać ograniczoną liczbę tokenów."""
+    """/api/token jest publiczny, więc jeden adres IP może pobrać ograniczoną liczbę tokenów."""
 
     async def generate(_):
         return web.json_response({"token": "T", "expires_in": 3600})

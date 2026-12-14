@@ -1,5 +1,5 @@
 .env
-# Kopie i warianty .env (np. .env.bak z deploy.ps1 -WriteEnv, .env.azure z dokumentu 07) zawierają klucze.
+# Kopie i warianty .env (np. .env.bak, .env.azure) zawierają klucze.
 .env.*
 !.env.example
 .venv/

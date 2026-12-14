@@ -1,7 +1,7 @@
-"""Integracja z Azure OpenAI: wyjaśnienia (FR-04), „Zapytaj eksperta” (FR-10, FR-13)
-i rozpoznawanie intencji (FR-11), z fallbackiem przy braku lub awarii AI (NFR-17).
+"""Integracja z Azure OpenAI: wyjaśnienia, „Zapytaj eksperta”
+i rozpoznawanie intencji, z fallbackiem przy braku lub awarii AI.
 
-Zgodnie z ADR-01 poprawna odpowiedź zawsze pochodzi z bazy: model dostaje ją w prompcie
+Poprawna odpowiedź zawsze pochodzi z bazy: model dostaje ją w prompcie
 i ma ją tylko uzasadnić.
 """
 
@@ -66,7 +66,7 @@ def _letter_text(question: dict, letter: Optional[str]) -> str:
 
 
 def static_explanation(question: dict) -> str:
-    """Wyjaśnienie bez AI: statyczne z bazy albo sama poprawna odpowiedź (NFR-17)."""
+    """Wyjaśnienie bez AI: statyczne z bazy albo sama poprawna odpowiedź."""
     explanation = (question.get("staticExplanation") or "").strip()
     if explanation:
         return explanation
@@ -89,12 +89,12 @@ class AiService:
     ):
         self._deployment = deployment
         self._timeout = timeout_seconds
-        self._temperature = min(temperature, 0.3)  # NFR-10: temperatura ≤ 0,3
+        self._temperature = min(temperature, 0.3)  # Temperatura ≤ 0,3
         self.max_input_chars = max_input_chars
         self._cache: "OrderedDict[str, str]" = OrderedDict()
         self._cache_size = cache_size
         self._client = client
-        # Globalny limit wywołań modelu (Z-2): po jego wyczerpaniu bot działa jak bez AI (NFR-17).
+        # Globalny limit wywołań modelu: po jego wyczerpaniu bot działa jak bez AI.
         self._call_limiter = call_limiter
         if self._client is None and endpoint:
             self._client = self._create_client(endpoint, api_key, api_version)
@@ -105,7 +105,7 @@ class AiService:
 
         if api_key:
             return AsyncAzureOpenAI(azure_endpoint=endpoint, api_key=api_key, api_version=api_version, max_retries=1)
-        # Bez klucza: Managed Identity w App Service lub az login lokalnie (NFR-05).
+        # Bez klucza: Managed Identity w App Service lub az login lokalnie.
         from azure.identity.aio import DefaultAzureCredential, get_bearer_token_provider
 
         token_provider = get_bearer_token_provider(

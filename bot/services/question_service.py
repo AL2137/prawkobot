@@ -19,7 +19,7 @@ REQUIRED_FIELDS = ("id", "category", "type", "points", "text", "answers", "corre
 
 
 class NotEnoughQuestionsError(Exception):
-    """Baza nie ma tylu pytań danego typu i punktacji, ile wymaga exam_config (UC2, scenariusz 2a)."""
+    """Baza nie ma tylu pytań danego typu i punktacji, ile wymaga exam_config."""
 
     def __init__(self, missing: Dict[Tuple[str, int], Tuple[int, int]]):
         self.missing = missing
@@ -34,7 +34,7 @@ class NotEnoughQuestionsError(Exception):
 
 
 def validate_question(question: dict) -> List[str]:
-    """Zwraca listę błędów w dokumencie pytania (używane przez import FR-14 i przy starcie)."""
+    """Zwraca listę błędów w dokumencie pytania (używane przy imporcie i przy starcie)."""
     errors = [f"brak pola {name}" for name in REQUIRED_FIELDS if name not in question]
     if errors:
         return errors
@@ -143,7 +143,7 @@ def keywords(text: str) -> List[str]:
 
 class QuestionService:
     """Trzyma pytania w pamięci (odświeżane co cache_seconds), bo baza jest mała, a odpowiedź
-    bez AI ma mieścić się w 1 s (NFR-01)."""
+    bez AI ma mieścić się w 1 s."""
 
     def __init__(
         self,
@@ -201,7 +201,7 @@ class QuestionService:
     async def next_learning_question(
         self, category: str, exclude_ids: Iterable[str] = ()
     ) -> Tuple[Optional[dict], bool]:
-        """Losuje pytanie z kategorii (FR-02), unikając już zadanych. Zwraca (pytanie, czy_zresetowano),
+        """Losuje pytanie z kategorii, unikając już zadanych. Zwraca (pytanie, czy_zresetowano),
         gdzie drugi element mówi, że pula się wyczerpała i losowanie zaczęło się od nowa."""
         await self._ensure_loaded()
         pool = [q for q in self._questions.values() if q["category"] == category]
@@ -215,7 +215,7 @@ class QuestionService:
 
     async def build_exam(self) -> List[dict]:
         """Losuje zestaw egzaminacyjny wg exam_config: najpierw pytania podstawowe, potem
-        specjalistyczne, z dokładnym rozkładem punktów (rozdz. 1.6 dokumentu 01)."""
+        specjalistyczne, z dokładnym rozkładem punktów."""
         await self._ensure_loaded()
         missing: Dict[Tuple[str, int], Tuple[int, int]] = {}
         selected: List[dict] = []
@@ -237,7 +237,7 @@ class QuestionService:
         return selected
 
     async def search(self, text: str, limit: int = 3, min_score: float = 1.0) -> List[dict]:
-        """Najbardziej pasujące pytania do swobodnego pytania użytkownika (kontekst dla FR-10)."""
+        """Najbardziej pasujące pytania do swobodnego pytania użytkownika (kontekst dla „Zapytaj eksperta”)."""
         await self._ensure_loaded()
         query = set(keywords(text))
         if not query:

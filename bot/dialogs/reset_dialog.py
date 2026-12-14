@@ -1,4 +1,4 @@
-"""Usunięcie postępów użytkownika z potwierdzeniem (FR-15, NFR-08)."""
+"""Usunięcie postępów użytkownika z potwierdzeniem."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
-"""Historia odpowiedzi (FR-07), statystyki (FR-08), powtórka (FR-09), reset (FR-15),
-pseudonimizacja (NFR-08)."""
+"""Historia odpowiedzi, statystyki, powtórka, reset,
+pseudonimizacja."""
 
 from datetime import date, datetime, timezone
 

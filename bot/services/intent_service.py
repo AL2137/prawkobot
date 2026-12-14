@@ -1,4 +1,4 @@
-"""Rozpoznawanie intencji z tekstu (FR-11) i poleceń globalnych (FR-12).
+"""Rozpoznawanie intencji z tekstu i poleceń globalnych.
 
 Najpierw działają deterministyczne reguły słów kluczowych (szybkie i darmowe), a dopiero gdy
 nic nie pasuje, opcjonalnie klasyfikacja przez Azure OpenAI.

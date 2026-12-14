@@ -1,4 +1,4 @@
-"""Menu główne i polecenia globalne (FR-01, FR-11, FR-12).
+"""Menu główne i polecenia globalne.
 
 MainDialog jest korzeniem rozmowy: pokazuje menu, rozpoznaje intencję z przycisku lub tekstu,
 uruchamia dialog trybu, a po jego zakończeniu wraca do menu. Przed każdym krokiem dialogu

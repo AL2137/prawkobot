@@ -1,4 +1,4 @@
-"""Punktacja egzaminu próbnego (FR-05, US-03). Czysta logika bez zależności od SDK."""
+"""Punktacja egzaminu próbnego. Czysta logika bez zależności od SDK."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def time_limit_seconds(question: dict, config: ExamConfig) -> int:
 
 
 def is_within_time(question: dict, elapsed_ms: int, config: ExamConfig) -> bool:
-    """Odpowiedź po czasie liczy się jako błędna (US-03). Margines time_grace_seconds
+    """Odpowiedź po czasie liczy się jako błędna. Margines time_grace_seconds
     kompensuje opóźnienie sieci między kliknięciem a dotarciem wiadomości do bota."""
     allowed_ms = (time_limit_seconds(question, config) + config.time_grace_seconds) * 1000
     return elapsed_ms <= allowed_ms

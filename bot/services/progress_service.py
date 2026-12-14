@@ -1,4 +1,4 @@
-"""Historia odpowiedzi, statystyki (FR-07, FR-08), powtórki metodą Leitnera (FR-09),
+"""Historia odpowiedzi, statystyki, powtórki metodą Leitnera,
 cel dzienny i seria dni nauki."""
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def utc_now_iso(now: Optional[datetime] = None) -> str:
 
 
 def pseudonymize(channel_id: str, channel_user_id: str, salt: str) -> str:
-    """Pseudonimowy identyfikator: skrót SHA-256 z kanału i identyfikatora z kanału (NFR-08)."""
+    """Pseudonimowy identyfikator: skrót SHA-256 z kanału i identyfikatora z kanału."""
     digest = hashlib.sha256(f"{salt}|{channel_id}|{channel_user_id}".encode("utf-8")).hexdigest()
     return f"u-{digest[:32]}"
 
@@ -232,7 +232,7 @@ class ProgressService:
         result: ExamResult,
     ) -> DailyProgress:
         """Zapisuje wszystkie odpowiedzi z egzaminu i jego wynik. Wywoływane dopiero po
-        ukończeniu egzaminu, więc przerwany egzamin nie zostawia wyniku (UC2, scenariusz 4b)."""
+        ukończeniu egzaminu, więc przerwany egzamin nie zostawia wyniku."""
         documents = []
         for question in questions:
             answer = answers.get(question["id"])

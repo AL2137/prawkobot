@@ -1,4 +1,4 @@
-"""Teksty interfejsu w języku polskim (NFR-18). Wszystkie komunikaty bota są w tym pliku."""
+"""Teksty interfejsu w języku polskim. Wszystkie komunikaty bota są w tym pliku."""
 
 BOT_NAME = "PrawkoBot"
 
@@ -20,7 +20,7 @@ def category_name(category_id: str) -> str:
     return CATEGORY_NAMES.get(category_id, category_id.replace("_", " ").capitalize())
 
 
-# --- Powitanie i menu (FR-01) ---
+# --- Powitanie i menu ---
 WELCOME_TITLE = "Cześć! Jestem PrawkoBot 🚗"
 WELCOME_TEXT = (
     "Pomogę Ci przygotować się do egzaminu teoretycznego na prawo jazdy kategorii B. "
@@ -83,7 +83,7 @@ TEXT_COMMANDS = {
 }
 TEXT_OPTIONS_HINT = "Napisz: {options}"
 
-# --- Pytania i odpowiedzi (FR-03, FR-04) ---
+# --- Pytania i odpowiedzi ---
 ANSWER_CORRECT = "✅ Dobrze!"
 ANSWER_WRONG = "❌ Niestety, źle."
 ANSWER_YOURS = "Twoja odpowiedź: {answer}"
@@ -101,7 +101,7 @@ STALE_BUTTON = (
 STALE_CARD = "Ten przycisk dotyczy wcześniejszego pytania. Odpowiedz na bieżące pytanie powyżej."
 CHOOSE_NEXT = "Kliknij „Dalej”, aby przejść do kolejnego pytania, albo „Menu”, aby wrócić."
 
-# --- Nauka tematyczna (FR-02, US-01) ---
+# --- Nauka tematyczna ---
 CHOOSE_CATEGORY_TITLE = "Wybierz dział"
 CHOOSE_CATEGORY_TEXT = "Z którego działu chcesz rozwiązywać pytania?"
 CATEGORY_UNKNOWN = "Nie znam takiego działu. Wybierz jeden z przycisków."
@@ -112,7 +112,7 @@ LEARN_BATCH_DONE_TITLE = "Seria ukończona 🎯"
 LEARN_BATCH_DONE_TEXT = "Masz {correct} z {total} poprawnych odpowiedzi w tej serii. Kontynuujesz?"
 LEARN_ALL_ASKED = "Wszystkie pytania z tego działu pojawiły się już w tej sesji. Zaczynam od nowa w losowej kolejności."
 
-# --- Powtórka (FR-09) ---
+# --- Powtórka ---
 REVIEW_HEADER = "Powtórka · {category} · {n}/{total}"
 REVIEW_EMPTY = (
     "Nie mam jeszcze czego powtarzać: nie masz pytań z błędną odpowiedzią. "
@@ -139,7 +139,7 @@ REPORT_ASK = (
 REPORT_THANKS = "Dziękuję! Zgłoszenie zapisane, sprawdzimy to pytanie."
 REPORT_LIMITED = "Wykorzystano limit zgłoszeń na godzinę. Spróbuj ponownie za {minutes} min."
 
-# --- Egzamin (FR-05, FR-06, US-03) ---
+# --- Egzamin ---
 EXAM_INTRO = (
     "**Egzamin próbny**. Liczba pytań: {total} ({basic} podstawowych i {specialist} specjalistycznych), "
     "maksymalnie {max_score} pkt, próg zaliczenia {threshold} pkt. "
@@ -166,7 +166,7 @@ BTN_SHOW_MISTAKES = "Przejrzyj błędy"
 MISTAKE_HEADER = "Błąd {n}/{total} · {points} pkt"
 MISTAKES_DONE = "To wszystkie błędy z tego egzaminu."
 
-# --- Postępy (FR-08) ---
+# --- Postępy ---
 PROGRESS_TITLE = "📊 Twoje postępy"
 PROGRESS_EMPTY = "Nie masz jeszcze żadnych odpowiedzi. Zacznij od nauki tematycznej albo egzaminu próbnego."
 PROGRESS_OVERALL = "Odpowiedzi: {answers}, poprawnych: {pct}% ({distinct} różnych pytań)."
@@ -189,13 +189,13 @@ PROGRESS_NOT_READY = (
     "Przed egzaminem w WORD celuj w wynik co najmniej {threshold} pkt w kilku egzaminach próbnych z rzędu."
 )
 
-# --- Reset (FR-15) ---
+# --- Reset ---
 RESET_CONFIRM = "Czy na pewno usunąć wszystkie Twoje postępy i historię? Tej operacji nie można cofnąć."
 RESET_DONE = "Twoje postępy zostały usunięte."
 RESET_KEPT = "W porządku, niczego nie usunąłem."
 YES_NO_RETRY = "Odpowiedz „tak” albo „nie”."
 
-# --- Zapytaj eksperta (FR-10, FR-13) ---
+# --- Zapytaj eksperta ---
 EXPERT_PROMPT = (
     "Zadaj pytanie o przepisy ruchu drogowego lub egzamin na prawo jazdy, "
     "np. „kto ma pierwszeństwo na rondzie?”. Napisz „menu”, aby wrócić."

@@ -1,4 +1,4 @@
-"""Testy dialogowe całego bota na Bot Framework TestAdapter (rozdz. 9: poziom „dialogowe”).
+"""Testy dialogowe całego bota na Bot Framework TestAdapter (poziom „dialogowe”).
 
 Każdy test to scenariusz rozmowy z wymagania lub historyjki użytkownika. Kliknięcia
 przycisków wysyłają te same dane (value z cid i qid), które wysyła Web Chat.
@@ -20,7 +20,7 @@ async def start_exam(h: BotHarness):
     return await h.click(out, action="exam")
 
 
-# --- FR-01: powitanie i menu ---
+# --- Powitanie i menu ---
 
 
 async def test_welcome_card_with_menu_and_privacy_notice(harness):
@@ -42,7 +42,7 @@ async def test_first_message_with_intent_starts_mode_directly(harness):
     assert "Egzamin próbny" in out[0].text
 
 
-# --- FR-02, FR-03, FR-04, US-01, US-02: nauka tematyczna ---
+# --- Nauka tematyczna ---
 
 
 async def test_learning_series_of_10_in_chosen_category(harness):
@@ -58,7 +58,7 @@ async def test_learning_series_of_10_in_chosen_category(harness):
         text = card_text(feedback)
         assert ("Dobrze" in text) == (i % 2 == 0)
         assert "Poprawna odpowiedź" in text
-        assert "Wyjaśnienie z bazy pytań" in text  # bez AI: statyczne wyjaśnienie (NFR-17)
+        assert "Wyjaśnienie z bazy pytań" in text  # bez AI: statyczne wyjaśnienie
         out = await harness.click(feedback, action="next")
     assert "Seria ukończona" in card_text(out) and "5 z 10" in card_text(out)
     out = await harness.click(out, action="continue")
@@ -111,7 +111,7 @@ async def test_stale_buttons_are_ignored(harness):
     assert card_qid(last_card(out))
 
 
-# --- FR-12: polecenia globalne ---
+# --- Polecenia globalne ---
 
 
 async def test_help_mid_dialog_keeps_current_question(harness):
@@ -140,7 +140,7 @@ async def test_not_understood(harness):
     assert "Nie do końca rozumiem" in out[0].text
 
 
-# --- FR-05, FR-06, US-03, UC2: egzamin ---
+# --- Egzamin ---
 
 
 async def test_full_exam_scoring_summary_and_mistakes_review(harness):
@@ -167,7 +167,7 @@ async def test_full_exam_scoring_summary_and_mistakes_review(harness):
     assert "Błąd 2/2" in card_text(out)
     out = await harness.click(out, action="next")
     assert out[0].text == "To wszystkie błędy z tego egzaminu."
-    # FR-07: zapisane 32 odpowiedzi i wynik egzaminu.
+    # Zapisane 32 odpowiedzi i wynik egzaminu.
     [user_attempts] = harness.progress_repo._attempts.values()
     assert sum(a["kind"] == "answer" and a["mode"] == "exam" for a in user_attempts) == 32
     assert sum(a["kind"] == "exam" for a in user_attempts) == 1
@@ -200,7 +200,7 @@ async def test_exam_abort_with_confirmation_saves_nothing(harness):
     confirm = await harness.send("menu")
     out = await harness.click(confirm, answer="tak")
     assert "Egzamin przerwany" in out[0].text and "Co robimy?" in card_text(out)
-    assert harness.progress_repo._attempts == {}  # UC2 4b: brak zapisu przerwanego egzaminu
+    assert harness.progress_repo._attempts == {}  # Brak zapisu przerwanego egzaminu
 
 
 async def test_exam_menu_buttons_do_not_switch_mode(harness):
@@ -244,7 +244,7 @@ async def test_help_during_exam_reminds_about_time(harness):
     assert "czas na odpowiedź biegnie" in card_text(out)
 
 
-# --- FR-08: postępy ---
+# --- Postępy ---
 
 
 async def test_progress_empty_then_with_stats(harness):
@@ -263,7 +263,7 @@ async def test_progress_empty_then_with_stats(harness):
     assert "Nie masz jeszcze żadnego egzaminu" in text
 
 
-# --- FR-09: powtórka słabych stron ---
+# --- Powtórka słabych stron ---
 
 
 async def test_review_of_wrong_answers(harness):
@@ -289,7 +289,7 @@ async def test_review_of_wrong_answers(harness):
     assert "Na dziś nie masz nic do powtórki" in out[0].text and "jutro" in out[0].text
 
 
-# --- FR-10, FR-13, NFR-17: zapytaj eksperta ---
+# --- Zapytaj eksperta ---
 
 
 async def test_expert_without_ai_shows_database_matches(harness):
@@ -305,7 +305,7 @@ async def test_expert_without_ai_shows_database_matches(harness):
 async def test_expert_with_ai_answer_and_off_topic_refusal():
     h = BotHarness(ai_mode="ok")
     out = await h.send("Czy mogę jechać 60 km/h w nocy w mieście?")
-    assert any(a.type == ActivityTypes.typing for a in out)  # NFR-02
+    assert any(a.type == ActivityTypes.typing for a in out)
     text = card_text(out)
     assert "wyjaśnienie AI" in text and "charakter edukacyjny" in text
     out = await h.send("jaka będzie pogoda jutro?")
@@ -320,7 +320,7 @@ async def test_expert_too_long_question():
     assert h.ai._client.calls == []
 
 
-# --- FR-04 z AI i NFR-17 przy awarii AI ---
+# --- Wyjaśnienia z AI i fallback przy awarii AI ---
 
 
 async def test_learning_feedback_with_ai_explanation():
@@ -343,7 +343,7 @@ async def test_learning_feedback_falls_back_when_ai_fails(mode):
     assert question["staticExplanation"][:40] in text and "Wyjaśnienie z bazy pytań" in text
 
 
-# --- FR-15: reset postępów ---
+# --- Reset postępów ---
 
 
 async def test_reset_progress_requires_confirmation(harness):
@@ -361,7 +361,7 @@ async def test_reset_progress_requires_confirmation(harness):
     assert harness.progress_repo._attempts == {} and harness.progress_repo._users == {}
 
 
-# --- NFR-08: pseudonimowy identyfikator w historii ---
+# --- Pseudonimowy identyfikator w historii ---
 
 
 async def test_history_uses_pseudonymous_user_id(harness):
@@ -390,7 +390,7 @@ async def test_welcome_sent_once_when_join_event_follows_conversation_update(har
     assert second == []
 
 
-# --- Z-2: limit pytań do eksperta ---
+# --- Limit pytań do eksperta ---
 
 
 def _expert_calls(h: BotHarness) -> int:

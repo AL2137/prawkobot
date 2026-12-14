@@ -1,4 +1,4 @@
-"""Punktacja egzaminu i limity czasu (FR-05, US-03, rozdz. 1.6)."""
+"""Punktacja egzaminu i limity czasu."""
 
 import pytest
 from conftest import make_question
